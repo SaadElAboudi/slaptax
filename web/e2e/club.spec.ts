@@ -39,8 +39,8 @@ test('club home keeps the social entry and all games, with usable feedback setti
         await expect(page.getByTestId('chroma')).toHaveAttribute('data-phase','reveal');
     }
     await expect(page.getByRole('button',{name:'Rejouer',exact:true})).toBeVisible();
-    await page.getByRole('button',{name:'Accueil Slap Tax'}).click();
-    await page.getByRole('button',{name:'Historique',exact:true}).click();
+    await page.getByRole('link',{name:'Accueil SLAP$TAX'}).click();
+    await page.getByRole('link',{name:'Historique',exact:true}).click();
     await page.getByRole('tab',{name:'Solo',exact:true}).click();
     await expect(page.getByTestId('history-row')).toHaveCount(1);
     await expect(page.getByTestId('history-row')).toContainText('SOLO');

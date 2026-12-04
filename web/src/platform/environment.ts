@@ -15,4 +15,4 @@ export function publicUrl(path='/',query=''){
  const url=new URL(path,base);url.search=query;return url.toString();
 }
 
-export function appInvitationUrl(){const url=new URL(location.href);if(!url.searchParams.get('invite')&&!url.searchParams.get('room')&&(!url.searchParams.get('link')||url.searchParams.get('link')==='new'))return null;const link=new URL('slaptax://play/');for(const key of ['tab','game','invite','link','room','token','mode']){const v=url.searchParams.get(key);if(v&&v.length<=200)link.searchParams.set(key,v);}return link.searchParams.toString()?link.toString():null;}
+export function appInvitationUrl(){const url=new URL(location.href);if(!url.searchParams.get('invite')&&!url.searchParams.get('room')&&(!url.searchParams.get('link')||url.searchParams.get('link')==='new'))return null;const link=new URL('slaptax://play/');for(const key of ['tab','game','invite','link','room','token','mode','lang']){const v=url.searchParams.get(key);if(v&&v.length<=200)link.searchParams.set(key,v);}return link.searchParams.toString()?link.toString():null;}

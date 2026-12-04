@@ -13,7 +13,7 @@ test('history and My challenges expose loading failures instead of a false empty
     await expect(page.getByTestId('history-panel').getByRole('alert')).toHaveCount(0);
     await expect(page.getByText('Ta première partie t’attend.')).toBeVisible();
     await page.route('**/api/link-challenges/mine?*',route=>route.fulfill({status:503,body:'{}'}));
-    await page.getByRole('button',{name:'Scores à battre',exact:true}).click();
+    await page.getByRole('link',{name:'Défis de score',exact:true}).click();
     await expect(page.getByTestId('my-challenges').getByRole('alert')).toContainText('Défis indisponibles');
     await expect(page.getByText('Le prochain score à battre sera le tien.')).toHaveCount(0);
     await page.unroute('**/api/link-challenges/mine?*');await page.getByRole('button',{name:'Actualiser les défis'}).click();

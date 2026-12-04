@@ -10,11 +10,11 @@ test('new player sees games immediately and can navigate without onboarding or a
  await expect(nav.getByRole('button')).toHaveCount(4);
  await expect(page.getByRole('button',{name:'Jouer maintenant',exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('home.png'),fullPage:true});
- await page.getByRole('button',{name:'Jouer Chef Couic',exact:true}).click();
+ await page.getByRole('link',{name:'Jouer en solo : Chef Couic',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Chef Couic',level:3,exact:true})).toBeVisible();
  await expect(page.locator('details').filter({has:page.locator('summary', {hasText:'Changer de jeu'})})).not.toHaveAttribute('open');
  await page.screenshot({path:info.outputPath('solo.png'),fullPage:true});
- await page.getByRole('button',{name:'Accueil Slap Tax'}).click();
+ await page.getByRole('link',{name:'Accueil SLAP$TAX'}).click();
  await expect(page.getByTestId('club-home')).toBeVisible();
  await nav.getByRole('button',{name:'Défis',exact:true}).click();
  await expect(page).toHaveURL(/tab=challenges/);

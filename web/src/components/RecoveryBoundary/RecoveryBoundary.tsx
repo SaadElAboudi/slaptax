@@ -9,7 +9,7 @@ export class RecoveryBoundary extends Component<{children:ReactNode},{failed:boo
  componentDidUpdate(){if(this.state.failed)setTimeout(()=>{document.getElementById('root')?.removeAttribute('inert');document.body.style.overflow='';},0);}
  static getDerivedStateFromError(){return {failed:true};}
  componentDidCatch(error:Error,info:ErrorInfo){
-  console.error('SlapTax rendering failure',error,info.componentStack);
+  console.error('SLAP$TAX rendering failure',error,info.componentStack);
   document.getElementById('root')?.removeAttribute('inert');document.body.style.overflow='';
  }
  render(){if(!this.state.failed)return this.props.children;

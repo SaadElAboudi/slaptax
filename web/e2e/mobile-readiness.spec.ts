@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test('public privacy/support/deletion pages work without creating a guest profile',async({page})=>{
  const errors:string[]=[];let joins=0;page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().endsWith('/api/session/join'))joins++;});
- for(const [path,title]of [['/privacy','Confidentialité'],['/support','Support SlapTax'],['/delete-account','Supprimer mon profil'],['/terms','Règles et conditions']]){await page.goto(path);await expect(page.getByRole('heading',{level:1,name:title})).toBeVisible();await expect(page.getByText('gignoski@gmail.com',{exact:false}).first()).toBeVisible();}
+ for(const [path,title]of [['/privacy','Confidentialité'],['/support','Support SLAP$TAX'],['/delete-account','Supprimer mon profil'],['/terms','Règles et conditions']]){await page.goto(path);await expect(page.getByRole('heading',{level:1,name:title})).toBeVisible();await expect(page.getByText('gignoski@gmail.com',{exact:false}).first()).toBeVisible();}
  expect(joins).toBe(0);expect(errors).toEqual([]);
 });
 test('a public invitation offers the app route without leaking a session identity',async({page})=>{

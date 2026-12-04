@@ -167,10 +167,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     setActiveTab: (tab) => set({ activeTab: tab }),
     language: (() => {
         try {
-            const lang = localStorage.getItem('slaptax_lang');
-            return lang === 'fr' ? 'fr' : 'en';
+            const lang = localStorage.getItem('slaptax_lang')||new URLSearchParams(location.search).get('lang');
+            return lang === 'en' ? 'en' : 'fr';
         } catch {
-            return 'en';
+            return 'fr';
         }
     })(),
     setLanguage: (language) => {

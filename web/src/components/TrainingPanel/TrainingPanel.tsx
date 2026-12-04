@@ -1,3 +1,4 @@
+import {AppLink} from '../AppLink/AppLink';
 import {newRandomId} from '../../platform/identity';
 import {factoryAftermath} from '../../gameplay/factoryComedy';
 import {gameChapter} from '../../gameplay/world';
@@ -103,9 +104,9 @@ export function TrainingPanel() {
                 <div className={styles.resultActions}>
 
                     <button type="button" onClick={replay}>{isFr ? 'Je prends ma revanche' : 'Run it back'}</button>
-                    {hasScoreChallenge(gameId)&&<button type="button" onClick={()=>{location.href=`/?tab=training&link=new&game=${gameId}`;}}><Share2 size={18}/>{isFr?'Défier un ami par lien':'Create a link challenge'}</button>}
-                    {['stopgo','fragile'].includes(gameId)&&<button type="button" onClick={()=>setActiveTab('survival')}>{isFr?'Jouer à quatre':'Play with four'}</button>}
-                    {!['stopgo','fragile'].includes(gameId)&&!hasScoreChallenge(gameId)&&<button type="button" onClick={() => {prepareGameMode(gameId,'defy');setActiveTab('defy');}}>{isFr ? 'Défier un ami en direct' : 'Challenge a friend live'}</button>}
+                    {hasScoreChallenge(gameId)&&<a href={`/?tab=training&link=new&game=${gameId}`}><Share2 size={18}/>{isFr?'Créer un défi de score':'Create a score challenge'}</a>}
+                    {['stopgo','fragile'].includes(gameId)&&<AppLink href="/?tab=survival" onNavigate={()=>setActiveTab('survival')}>{isFr?'Jouer à quatre':'Play with four'}</AppLink>}
+                    {!['stopgo','fragile'].includes(gameId)&&!hasScoreChallenge(gameId)&&<AppLink href={`/?tab=defy&game=${gameId}`} onNavigate={() => {prepareGameMode(gameId,'defy');setActiveTab('defy');}}>{isFr ? 'Duel en direct' : 'Live duel'}</AppLink>}
                     <button type="button" className={styles.secondary} onClick={() => { setPlaying(false); selectGame(nextGame.id); }}>
                         {isFr ? 'Essayer un autre jeu' : 'Try another game'}
                     </button>
@@ -158,7 +159,7 @@ export function TrainingPanel() {
                 </div>}
             </details>
             </>}
-            {!playing&&hasScoreChallenge(gameId)&&<button type="button" className={styles.linkChallengeButton} onClick={()=>{location.href=`/?tab=training&link=new&game=${gameId}`;}}><Share2 size={18}/>{isFr?'Défier un ami par lien':'Create a link challenge'}</button>}
+            {!playing&&hasScoreChallenge(gameId)&&<a className={styles.linkChallengeButton} href={`/?tab=training&link=new&game=${gameId}`}><Share2 size={18}/>{isFr?'Créer un défi de score':'Create a score challenge'}</a>}
         </section>
     );
 }

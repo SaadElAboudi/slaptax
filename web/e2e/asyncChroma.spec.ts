@@ -59,7 +59,7 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         await expect(hostReturn.getByTestId('owned-challenge')).toContainText('Rival');
         expect(await hostReturn.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await hostReturn.screenshot({path:info.outputPath('my-challenges.png'),fullPage:true,animations:'disabled'});
-        await hostReturn.getByRole('button',{name:'Historique',exact:true}).click();
+        await hostReturn.getByRole('link',{name:'Historique',exact:true}).click();
         await expect(hostReturn.getByTestId('history-row')).toHaveCount(2);
         await expect(hostReturn.getByTestId('history-panel')).toContainText('ÉGALITÉ');
         await hostReturn.reload();await expect(hostReturn.getByTestId('history-row')).toHaveCount(2);
@@ -80,5 +80,5 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
 test('unavailable presence is not displayed as zero players',async({page})=>{
     await page.addInitScript(()=>{localStorage.setItem('slaptax_onboarded','1');localStorage.setItem('slaptax_lang','fr');});
     await page.route('**/api/presence',route=>route.fulfill({status:503,body:'{}'}));
-    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('button',{name:'Jouer Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
+    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('link',{name:'Jouer en solo : Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
 });

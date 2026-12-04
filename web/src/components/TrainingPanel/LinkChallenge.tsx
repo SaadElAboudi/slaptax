@@ -62,10 +62,10 @@ export function LinkChallenge({id}:{id:string}) {
         try {await request('action',{action,turn:data?.party?.turn,...payload});}
         catch(e){setError((e as Error).message);}
     }
-    const url=`${publicUrl()}?tab=training&link=${challengeId}`;
+    const url=`${publicUrl()}?tab=training&link=${challengeId}&game=${gameId}&lang=${isFr?'fr':'en'}`;
     async function share(native:boolean) {
         try{if(native&&canShareLink())await shareLink({title:`${gameLabel(gameId,isFr)} · SLAP$TAX`,text:isFr?'Tu peux faire mieux ?':'Can you beat this?',url});
-            else {await copyText(url);setMessage(isFr?'Lien copie':'Link copied');}}
+            else {await copyText(url);setMessage(isFr?'Lien copié':'Link copied');}}
         catch(e){if((e as Error).name!=='AbortError')setMessage(isFr?'Copie le lien ci-dessous.':'Copy the link below.');}
     }
     const result=data?.result, party=data?.party;
@@ -92,7 +92,7 @@ export function LinkChallenge({id}:{id:string}) {
                     ...(!result.isHost?[{label:data.challenge.hostName,rgb:result.hostColors[i].colors[hostId]}]:[]),
                 ].map((item,j)=><figure key={j}><span style={{background:colorCss(item.rgb)}}/><figcaption>{item.label}</figcaption></figure>)}</div>)}
             </div>}
-            <div className={styles.actions}><button type="button" onClick={()=>void share(true)}><Share2 size={18}/>{isFr?'Partager le défi':'Share challenge'}</button><button type="button" onClick={()=>void share(false)} aria-label={isFr?'Copier le lien':'Copy link'} title={isFr?'Copier le lien':'Copy link'}><Copy size={18}/></button></div>
+            <div className={styles.actions}><button type="button" onClick={()=>void share(true)}><Share2 size={18}/>{isFr?'Envoie ton score à un ami':'Send your score to a friend'}</button><button type="button" onClick={()=>void share(false)} aria-label={isFr?'Copier le lien':'Copy link'} title={isFr?'Copier le lien':'Copy link'}><Copy size={18}/></button></div>
             <input className={styles.link} readOnly value={url} aria-label={isFr?'Lien du defi':'Challenge link'} onFocus={e=>e.target.select()}/>
             <p role="status">{message}</p>
             <a className={styles.new} href={`/?tab=training&link=new&game=${gameId}`}>{gameId==='chroma'?(isFr?'Revanche, nouvelles couleurs':'Rematch, new colors'):(isFr?'Créer un nouveau challenge':'Create a new challenge')}<ArrowRight size={18}/></a>

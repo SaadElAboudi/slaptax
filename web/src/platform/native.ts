@@ -8,7 +8,7 @@ export function invitationRoute(value:string):string|null{
   const url=new URL(value),publicOrigin=new URL(publicUrl()).origin;
   if(!((url.protocol==='https:'&&url.origin===publicOrigin)||(url.protocol==='slaptax:'&&url.hostname==='play')))return null;
   if(url.pathname!=='/'&&url.pathname!=='')return null;
-  const allowed=['tab','game','invite','link','room','token','mode'],params=new URLSearchParams();
+  const allowed=['tab','game','invite','link','room','token','mode','lang'],params=new URLSearchParams();
   for(const key of allowed){const entry=url.searchParams.get(key);if(entry&&entry.length<=200)params.set(key,entry);}
   return params.toString()?`/?${params}`:'/';
  }catch{return null;}

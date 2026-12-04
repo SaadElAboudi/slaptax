@@ -15,3 +15,4 @@
 .locker::backdrop{background:#101a38b8}
 .locker:not([open]){display:none}
 @media(max-width:600px){.locker{top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));right:12px;max-height:calc(100dvh - 24px);width:calc(100vw - 24px);align-content:start}}
+.brand{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}

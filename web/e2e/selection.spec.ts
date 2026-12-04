@@ -7,7 +7,7 @@ for(const language of ['fr','en'] as const)test(`selected catalogue has the full
  await page.goto('/');const panel=page.locator('#games');
  await expect(panel.getByRole('heading',{level:3})).toHaveText(selection.map(game=>language==='fr'?game.labelFr:game.labelEn));
  await expect(panel.locator('article')).toHaveCount(selection.length);
- for(const game of selection){const label=language==='fr'?game.labelFr:game.labelEn;await expect(panel.getByRole('button',{name:`${language==='fr'?'Jouer':'Play'} ${label}`,exact:true})).toBeVisible();await expect(panel.locator(`article[data-game="${game.id}"] [data-game="${game.id}"]`)).toBeVisible();}
+ for(const game of selection){const label=language==='fr'?game.labelFr:game.labelEn;await expect(panel.getByRole('link',{name:`${language==='fr'?'Jouer en solo :':'Play solo:'} ${label}`,exact:true})).toBeVisible();await expect(panel.locator(`article[data-game="${game.id}"] [data-game="${game.id}"]`)).toBeVisible();}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath(`selection-${language}.png`),fullPage:true});
  // Stored retired preferences cannot silently launch a removed solo game.

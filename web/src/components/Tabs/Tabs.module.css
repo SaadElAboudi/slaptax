@@ -6,3 +6,4 @@
 :global(main:has([data-game="snack"][data-phase="briefing"])) .tabs{display:none}
 
 :global(main:has([data-phase=briefing])) .tabs{display:none}
+.tab{text-decoration:none}

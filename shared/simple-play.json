@@ -12,8 +12,8 @@
     ]
   },
   "snack": {
-    "goalFr": "Ramène 3 goûters au dépôt jaune",
-    "goalEn": "Bring 3 snacks to the yellow depot",
+    "goalFr": "Vole les goûters et ramène-les au dépôt jaune : trois livraisons pour gagner.",
+    "goalEn": "Steal snacks and bring them to the yellow depot: three deliveries win.",
     "gestureFr": "Un stick + BAFFE / LANCE",
     "gestureEn": "One stick + SLAP / THROW",
     "disabledActions": [
@@ -42,8 +42,8 @@
     ]
   },
   "pie": {
-    "goalFr": "Touche le rival avec tes tartes",
-    "goalEn": "Hit your rival with pies",
+    "goalFr": "Vise et lance tes tartes, esquive les ripostes : le plus de points gagne.",
+    "goalEn": "Aim and throw pies, dodge the reply: most points wins.",
     "gestureFr": "Touche la cible pour lancer · ESQUIVE pour te baisser",
     "gestureEn": "Tap the target to throw · DUCK to dodge",
     "disabledActions": [
@@ -66,8 +66,8 @@
     "gestureEn": "Drag to drive + TURBO to dash"
   },
   "table": {
-    "goalFr": "Reste sur la table et pousse tes potes",
-    "goalEn": "Stay on the table and bump your friends",
+    "goalFr": "Éjecte les rivaux : reste seul sur la table ou le plus près du centre à la fin.",
+    "goalEn": "Knock rivals off: be the last survivor or closest to the center when time runs out.",
     "gestureFr": "Touche ta destination, relâche pour foncer",
     "gestureEn": "Tap your destination, release to dash"
   },
@@ -78,8 +78,8 @@
     "gestureEn": "One card each turn · read its effect"
   },
   "onemore": {
-    "goalFr": "Empile ou sécurise ta tour",
-    "goalEn": "Stack or bank your tower",
+    "goalFr": "Empile les blocs, puis sécurise ta tour avant de rater : vise le plus haut score.",
+    "goalEn": "Stack blocks, then bank before you miss: aim for the highest score.",
     "gestureFr": "Touche pour poser · SÉCURISER pour encaisser",
     "gestureEn": "Tap to drop · BANK to keep your tower",
     "disabledActions": [
@@ -87,8 +87,8 @@
     ]
   },
   "decoupe": {
-    "goalFr": "Coupe la portion demandée",
-    "goalEn": "Cut the requested portion",
+    "goalFr": "Trace une coupe pour servir la portion demandée : le plus précis gagne.",
+    "goalEn": "Slice the requested portion: the most accurate cut wins.",
     "gestureFr": "Trace une ligne puis touche le morceau à servir",
     "gestureEn": "Draw a line, then tap the piece to serve"
   },
@@ -99,8 +99,8 @@
     "gestureEn": "One button: PASS at the right time"
   },
   "chroma": {
-    "goalFr": "Recrée trois couleurs de mémoire",
-    "goalEn": "Recreate three colors from memory",
+    "goalFr": "Mémorise trois couleurs, puis recrée-les : le moins d’écart gagne.",
+    "goalEn": "Remember and recreate three colors: the smallest total error wins.",
     "gestureFr": "Glisse pour ajuster · VERROUILLER pour valider",
     "gestureEn": "Drag to adjust · LOCK to submit"
   },

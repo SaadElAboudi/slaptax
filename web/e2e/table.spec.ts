@@ -9,7 +9,7 @@ async function identify(p:Page,u:{userId:string;clientId:string;playerName:strin
 test('table solo uses a real drag, three declared bots, live physics and a replay before the result',async({page},info)=>{
  test.setTimeout(45000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('slaptax_lang','fr'));await page.goto('/');
- await page.getByRole('button',{name:'Jouer Bagarre de Table',exact:true}).click();
+ await page.getByRole('link',{name:'Jouer en solo : Bagarre de Table',exact:true}).click();
  await expect(page.getByRole('heading',{level:3,name:'Bagarre de Table',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  const game=page.getByTestId('table-game'),canvas=page.getByTestId('table-canvas');await expect(game).toHaveAttribute('data-phase','brawl');

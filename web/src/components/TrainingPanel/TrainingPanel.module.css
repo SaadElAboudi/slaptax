@@ -34,3 +34,4 @@
 @media(max-width:760px){.resultActions{width:100%;max-width:480px}.resultActions button{width:100%;min-height:48px}.result{min-height:0}.games button{min-height:96px}.games button>span{font-size:11px}}
 
 .linkChallengeButton[data-testid=training-guide-replay]{min-height:44px}
+.resultActions a,.linkChallengeButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--accent);color:var(--ink);font:900 14px var(--font-ui);text-decoration:none;box-shadow:0 4px var(--line)}

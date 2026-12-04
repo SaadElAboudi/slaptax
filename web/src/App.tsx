@@ -1,3 +1,5 @@
+import {ConnectionNotice} from './components/ConnectionNotice/ConnectionNotice';
+import {AppLink} from './components/AppLink/AppLink';
 const CombatArena=lazy(()=>import('./components/CombatArena/CombatArena').then(m=>({default:m.CombatArena})));
 const SurvivalRoom=lazy(()=>import('./components/Survival/SurvivalRoom').then(m=>({default:m.SurvivalRoom})));
 import {ExperienceState} from './components/ExperienceState/ExperienceState';
@@ -26,6 +28,7 @@ function App() {
     useAccessibilityPreferences();
     const { bootstrap, refreshLiveState, activeTab, setActiveTab, language, userId, progression } = useGameStore();
     const isFr = language === 'fr';
+    useEffect(()=>{document.documentElement.lang=language;},[language]);
     const [linkChallenge, setLinkChallenge] = useState(() => new URLSearchParams(window.location.search).get('link'));
     useEffect(() => {
         if (!userId) return;
@@ -46,6 +49,8 @@ function App() {
 
     useEffect(() => {
         bootstrap();
+        const hint=new URLSearchParams(location.search).get('lang');
+        try{if((hint==='fr'||hint==='en')&&!localStorage.getItem('slaptax_lang'))useGameStore.getState().setLanguage(hint);}catch{/* Saved preferences are optional. */}
         const requestedTab = new URLSearchParams(window.location.search).get('tab');
         if (requestedTab && ['combat','survival','team','training', 'bounce', 'symbolrush', 'bomb', 'cups', 'duelnumeric', 'defy', 'tournament', 'leaderboard', 'stats', 'challenges'].includes(requestedTab)) {
             const migratedTab = ['bounce', 'symbolrush', 'bomb', 'cups', 'duelnumeric'].includes(requestedTab) ? 'training' : requestedTab;
@@ -132,12 +137,12 @@ function App() {
         tournament: isFr ? 'Tournoi' : 'Tournament',
         leaderboard: isFr ? 'Classement' : 'Leaderboard',
         stats: isFr ? 'Historique' : 'History',
-        challenges: isFr ? 'Scores à battre' : 'Score challenges',
+        challenges: isFr ? 'Défis de score' : 'Score challenges',
     };
     const activeGameName = sectionLabels[activeTab] || (isFr ? 'Entraînement' : 'Training');
     const modeStatus: Record<Tab, { label: string; tone: string }> = {
-        combat:{label:'LAB · BOTS',tone:styles.statusSolo},
-        survival:{label:'4 JOUEURS',tone:styles.statusLive},
+        combat:{label:'SOLO · BOTS',tone:styles.statusSolo},
+        survival:{label:isFr?'4 JOUEURS':'4 PLAYERS',tone:styles.statusLive},
         team:{label:'2V2',tone:styles.statusLive},
         training: { label: 'SOLO', tone: styles.statusSolo },
         defy: { label: '1V1', tone: styles.statusLive },
@@ -152,7 +157,7 @@ function App() {
             <div className={styles.tapeBg} aria-hidden />
 
             <TopBar onHome={leaveArena} />
-            <AchievementToast/>
+            <AchievementToast/><ConnectionNotice/>
             {!isNative()&&appInvitationUrl()&&<aside className="native-invitation"><a href={appInvitationUrl()!}>{isFr?'Ouvrir cette invitation dans l’app':'Open this invitation in the app'}</a><span>{isFr?'Si SlapTax est déjà installé sur ton téléphone.':'If SlapTax is already installed on your phone.'}</span></aside>}
 
             <Suspense fallback={<ExperienceState kind="loading" title={isFr?'Préparation du jeu…':'Getting your game ready…'}/>}>
@@ -162,9 +167,9 @@ function App() {
                 ) : (
                     <>
                         <div className={styles.matchHeader} aria-label={activeGameName}>
-                            <button type="button" onClick={leaveArena} aria-label={isFr ? 'Retour aux jeux' : 'Back to arena'}>
+                            <AppLink href="/" onNavigate={leaveArena} aria-label={isFr ? 'Retour aux jeux' : 'Back to arena'}>
                                 ←
-                            </button>
+                            </AppLink>
                             <div>
                                 <span>{isFr ? 'SLAP$TAX · À TOI DE JOUER' : 'SLAP$TAX ARENA'}</span>
                                 <strong>{isFr?'Tous les jeux':'All games'}</strong>

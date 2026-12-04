@@ -8,6 +8,8 @@ const { createRealtimeHub } = require("./realtime");
 const { json,parseBody } = require("./http/io");
 const { createMonitoring, adminAuthorized } = require('./application/monitoring');
 
+const {challengePreview,renderSharePreview}=require('./http/sharePreview');
+
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || "0.0.0.0";
 const WEB_DIST_PATH = path.join(__dirname, "..", "web", "dist");
@@ -25,7 +27,7 @@ const CONTENT_TYPES = {
     ".woff2": "font/woff2",
 };
 
-function serveWebApp(req, res, distPath = WEB_DIST_PATH) {
+function serveWebApp(req, res, distPath = WEB_DIST_PATH, preview = null) {
     if (req.method !== "GET" && req.method !== "HEAD") return false;
     if (!fs.existsSync(distPath)) return false;
 
@@ -47,7 +49,7 @@ function serveWebApp(req, res, distPath = WEB_DIST_PATH) {
     if (!fs.existsSync(filePath)) return false;
 
     const extension = path.extname(filePath).toLowerCase();
-    const cacheControl = path.basename(filePath) === "index.html"
+    const cacheControl = preview ? "no-store" : path.basename(filePath) === "index.html"
         ? "no-cache"
         : requestedPath.startsWith('/assets/')&&/-[\w-]{8,}\.[\w]+$/.test(filePath)
             ? "public, max-age=31536000, immutable" : "public, max-age=3600";
@@ -60,6 +62,7 @@ function serveWebApp(req, res, distPath = WEB_DIST_PATH) {
         res.end();
         return true;
     }
+    if(preview&&path.basename(filePath)==='index.html'){res.end(renderSharePreview(fs.readFileSync(filePath,'utf8'),preview));return true;}
     fs.createReadStream(filePath).pipe(res);
     return true;
 }
@@ -130,7 +133,9 @@ function createServer(options = {}) {
                 await handleRequest(req, res);
                 return;
             }
-            if (serveWebApp(req, res, options.webDistPath || WEB_DIST_PATH)) return;
+            const preview=['/','/index.html'].includes(url.pathname)&&['GET','HEAD'].includes(req.method)&&url.searchParams.has('link')
+                ?challengePreview(store.read(),url.searchParams.get('link'),options.publicSiteUrl||process.env.PUBLIC_SITE_URL||process.env.RENDER_EXTERNAL_URL||'https://slaptax-r9na.onrender.com',url.searchParams.get('lang')||'fr'):null;
+            if (serveWebApp(req, res, options.webDistPath || WEB_DIST_PATH,preview)) return;
             json(res, 404, { error: "Web build not found. Run npm run build." });
         } catch (err) {
             process.stderr.write(`Request failed: ${err.message}\n`);json(res, [400,413].includes(err.statusCode)?err.statusCode:500, { error:[400,413].includes(err.statusCode)?err.message:"Service temporairement indisponible. Réessaie sans recréer ton profil." });
