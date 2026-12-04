@@ -27,7 +27,7 @@ test('home offers six distinct games and an immediate first play',async({page},i
 test('score challenge begins from its game card without a mode picker',async({page})=>{
  await page.getByRole('link',{name:'Défier un ami : Chef Couic',exact:true}).click();
  await expect(page.getByTestId('link-challenge')).toBeVisible();
- await expect(page.getByRole('button',{name:'Creer mon defi',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Créer mon défi',exact:true})).toBeEnabled();
  expect(new URL(page.url()).searchParams.get('game')).toBe('decoupe');
 });
 
@@ -46,7 +46,7 @@ test('home exposes the actual 3D trials separately from the six-game catalogue',
  test.setTimeout(60000);
  const trials=page.getByTestId('home-3d-trials');await trials.locator('summary').click();await expect(trials.locator('article')).toHaveCount(2);
  await trials.getByRole('button',{name:'Jouer à la course 3D',exact:true}).click();
- await page.getByRole('button',{name:'Entrer dans l arene',exact:true}).click();
+ await page.getByRole('button',{name:'Entrer dans l’arène',exact:true}).click();
  const scene=page.getByTestId('race-scene-3d');await expect(scene).toHaveAttribute('data-renderer','webgl');await expect.poll(async()=>Number(await scene.getAttribute('data-frames'))).toBeGreaterThan(16);await expect(scene).toBeVisible();
  await expect(page.getByTestId('scene-render-status')).toContainText('3D');
 });

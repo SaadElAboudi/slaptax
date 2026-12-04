@@ -161,7 +161,7 @@ export function LiveGameArena({ mode, gameId, series, round, opponentName, isFr,
                         <span>{mode === 'training' ? (isFr ? 'RECORD PERSONNEL' : 'PERSONAL BEST') : (isFr ? 'FACE A FACE' : 'HEAD TO HEAD')}</span>
                     </div>
                     {!identityReady&&<div className={styles.entryConnection} data-testid="entry-connection"><p role="status">{entryError?(isFr?'Le serveur ne répond pas encore. Tu peux réessayer sans créer une autre partie.':'The server is not responding yet. Retrying will not create another match.'):(isFr?'Connexion au serveur nécessaire avant d’entrer.':'Connect to the server before entering.')}</p><button type="button" disabled={retryingEntry} onClick={()=>void retryEntry()}>{retryingEntry?(isFr?'Reconnexion…':'Reconnecting…'):(isFr?'Réessayer la connexion':'Retry connection')}</button></div>}
-                    <button type="button" disabled={!identityReady} onClick={begin}>{isFr ? 'Entrer dans l arene' : 'Enter the arena'}<ArrowRight size={18} /></button>
+                    <button type="button" disabled={!identityReady} onClick={begin}>{isFr ? 'Entrer dans l’arène' : 'Enter the arena'}<ArrowRight size={18} /></button>
                 </div>
             )}
 
@@ -187,7 +187,7 @@ export function LiveGameArena({ mode, gameId, series, round, opponentName, isFr,
                     <GameReaction gameId={gameId} isFr={isFr} score={result.score}/>
                     <div className={styles.impactLines} aria-hidden><i /><i /><i /><i /></div>
                     <span>
-                        {gameId==='toilet'?(isFr?'BRAQUAGE TERMINÉ !':'HEIST COMPLETE!'):gameId==='mat' ? (isFr?'PROBLEME TERMINE':'PUZZLE COMPLETE') : gameId==='garde' ? result.score===500?(isFr?'EGALITE':'DRAW'):result.score>500?(isFr?'VICTOIRE':'VICTORY'):(isFr?'DEFAITE':'DEFEAT') : ['trace','decoupe'].includes(gameId) ? (isFr ? 'TROIS FORMES. TON RESULTAT.' : 'THREE SHAPES. YOUR RESULT.') : result.score >= 500
+                        {gameId==='toilet'?(isFr?'BRAQUAGE TERMINÉ !':'HEIST COMPLETE!'):gameId==='mat' ? (isFr?'PROBLEME TERMINE':'PUZZLE COMPLETE') : gameId==='garde' ? result.score===500?(isFr?'ÉGALITÉ':'DRAW'):result.score>500?(isFr?'VICTOIRE':'VICTORY'):(isFr?'DÉFAITE':'DEFEAT') : ['trace','decoupe'].includes(gameId) ? (isFr ? 'TROIS FORMES. TON RESULTAT.' : 'THREE SHAPES. YOUR RESULT.') : result.score >= 500
                             ? (isFr ? 'MANCHE DOMINEE' : 'ROUND DOMINATED')
                             : (isFr ? 'IMPACT ENREGISTRE' : 'IMPACT RECORDED')}
                     </span>
@@ -525,7 +525,7 @@ function SharedArenaRound({
             <div className={styles.game}>
                 {interruption && <div className={styles.connectionNotice} role="status">{interruption}</div>}
                 <div className={styles.liveHud}>
-                    <span>{phase !== 'playing' ? status : state?.suddenDeath ? (isFr ? 'EGALITE · DEPARTAGE' : 'TIEBREAK') : `${stage} / ${state?.totalStages || 3}`}</span>
+                    <span>{phase !== 'playing' ? status : state?.suddenDeath ? (isFr ? 'ÉGALITÉ · DEPARTAGE' : 'TIEBREAK') : `${stage} / ${state?.totalStages || 3}`}</span>
                     <strong>{phase === 'playing' ? `${remaining.toFixed(1)} s` : '--'}</strong>
                 </div>
                 <div className={styles.raceScore}>

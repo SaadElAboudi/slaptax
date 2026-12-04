@@ -54,7 +54,7 @@ for (const game of COMPETITIVE_GAMES) {
         await expect(arena).toHaveAttribute('data-phase','briefing');
         await arena.scrollIntoViewIfNeeded();
         await page.screenshot({path:info.outputPath('briefing.png')});
-        await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+        await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
         await expect(arena).toHaveAttribute('data-phase','playing');
         await expect(page.getByTestId(surfaces[game.id])).toBeVisible();
         await expect(page.getByText('ENTREE DANS L ARENE',{exact:true})).toHaveCount(0);

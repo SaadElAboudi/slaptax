@@ -35,7 +35,7 @@ export function LinkChallenge({id}:{id:string}) {
             method:'POST',headers:{'Content-Type':'application/json',...sessionHeaders()},body:JSON.stringify({userId,clientId:localStorage.getItem('slaptax_client_id'),...body}),
         });
         const result=await response.json();
-        if(!response.ok)throw new Error(response.status===410?(isFr?'Ce defi a expire.':'This challenge expired.'):response.status===429?(isFr?'Limite de defis atteinte.':'Challenge limit reached.'):response.status===409?(isFr?'Essai indisponible ou delai depasse.':'Attempt unavailable or deadline reached.'):(isFr?'Defi indisponible. Reessaie.':'Challenge unavailable. Try again.'));
+        if(!response.ok)throw new Error(response.status===410?(isFr?'Ce défi a expiré.':'This challenge expired.'):response.status===429?(isFr?'Limite de défis atteinte.':'Challenge limit reached.'):response.status===409?(isFr?'Essai indisponible ou délai dépassé.':'Attempt unavailable or deadline reached.'):(isFr?'Défi indisponible. Réessaie.':'Challenge unavailable. Try again.'));
         if(mounted.current&&current===sequence.current){setData(result);setError('');}
         return result as Snapshot;
     },[challengeId,userId,isFr]);
@@ -75,12 +75,12 @@ export function LinkChallenge({id}:{id:string}) {
     const scoreText=(score:number)=>gameId==='onemore'?`${score} ${isFr?'blocs':'blocks'}`:gameId==='chroma'?`${(Math.abs(score)/1000).toFixed(1)} RGB`:`${(score/30).toFixed(1)}%`;
     const lastColor=result?.ownColors?.[result.ownColors.length-1], hostColor=result?.hostColors?.[result.hostColors.length-1];
     const challengeScene=(scene:ReactNode)=>error?scene:<GameSession gameId={gameId} title={gameLabel(gameId,isFr)} isFr={isFr}>{scene}</GameSession>;
-    return <section className={styles.panel} data-testid="link-challenge">
+    return <section data-ui="panel" className={styles.panel} data-testid="link-challenge">
         <header><a href="/?tab=training" aria-label={isFr?'Retour':'Back'} title={isFr?'Retour':'Back'}><ArrowLeft size={20}/></a><div><span>{isFr?'DEFI PAR LIEN · SANS MISE':'LINK CHALLENGE · NO STAKES'}</span><h2>{gameLabel(gameId,isFr)}</h2></div></header>
         {error&&<p role="alert" className={styles.error}>{error}</p>}
         {!data?.party||data.party.phase==='done'?<a className={styles.new} href="/?tab=challenges">{isFr?'Mes defis et resultats':'My challenges and results'}<ArrowRight size={18}/></a>:null}
         {result&&party?<>
-            <div className={styles.result}><span>{result.isHost?(isFr?'DEFI PRET':'CHALLENGE READY'):result.ownScore===result.hostScore?(isFr?'EGALITE':'TIED'):result.ownScore>result.hostScore?(isFr?'DEFI REMPORTE':'CHALLENGE WON'):(isFr?'BIEN TENTE':'GOOD ATTEMPT')}</span>
+            <div className={styles.result}><span>{result.isHost?(isFr?'DEFI PRET':'CHALLENGE READY'):result.ownScore===result.hostScore?(isFr?'ÉGALITÉ':'TIED'):result.ownScore>result.hostScore?(isFr?'DEFI REMPORTE':'CHALLENGE WON'):(isFr?'BIEN TENTE':'GOOD ATTEMPT')}</span>
                 <h3>{scoreText(result.ownScore)}</h3>
                 {gameId==='chroma'&&<p>{isFr?'Ecart cumule':'Total error'}</p>}
                 {!result.isHost&&<p>{data.challenge.hostName} : {scoreText(result.hostScore)}</p>}
@@ -92,7 +92,7 @@ export function LinkChallenge({id}:{id:string}) {
                     ...(!result.isHost?[{label:data.challenge.hostName,rgb:result.hostColors[i].colors[hostId]}]:[]),
                 ].map((item,j)=><figure key={j}><span style={{background:colorCss(item.rgb)}}/><figcaption>{item.label}</figcaption></figure>)}</div>)}
             </div>}
-            <div className={styles.actions}><button type="button" onClick={()=>void share(true)}><Share2 size={18}/>{isFr?'Partager le defi':'Share challenge'}</button><button type="button" onClick={()=>void share(false)} aria-label={isFr?'Copier le lien':'Copy link'} title={isFr?'Copier le lien':'Copy link'}><Copy size={18}/></button></div>
+            <div className={styles.actions}><button type="button" onClick={()=>void share(true)}><Share2 size={18}/>{isFr?'Partager le défi':'Share challenge'}</button><button type="button" onClick={()=>void share(false)} aria-label={isFr?'Copier le lien':'Copy link'} title={isFr?'Copier le lien':'Copy link'}><Copy size={18}/></button></div>
             <input className={styles.link} readOnly value={url} aria-label={isFr?'Lien du defi':'Challenge link'} onFocus={e=>e.target.select()}/>
             <p role="status">{message}</p>
             <a className={styles.new} href={`/?tab=training&link=new&game=${gameId}`}>{gameId==='chroma'?(isFr?'Revanche, nouvelles couleurs':'Rematch, new colors'):(isFr?'Créer un nouveau challenge':'Create a new challenge')}<ArrowRight size={18}/></a>
@@ -101,7 +101,7 @@ export function LinkChallenge({id}:{id:string}) {
         </>:party?challengeScene(<><div className={styles.round}><span>{isFr?'ESSAI':'ATTEMPT'} {gameId==='onemore'?(isFr?'TOUR UNIQUE':'ONE TOWER'):`${party.attempt}/3`}</span><b>{isFr?'SCORE RIVAL MASQUE':'RIVAL SCORE HIDDEN'}</b></div>{gameId==='onemore'?<StackChallenge party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={a=>void send(a)}/>:gameId==='chroma'?<Chroma key={party.turn} party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={(a,p)=>void send(a,p)}/>:<Drawing key={party.turn} party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={(a,p)=>void send(a,p)}/>}</>):<div className={styles.brief}>
             <GamePoster gameId={gameId}/><h3>{data?.challenge.published?`${data.challenge.hostName} ${isFr?'te defie':'challenges you'}`:(isFr?'A toi de fixer la barre.':'Set the bar.')}</h3>
             <p>{isFr?game.ruleFr:game.ruleEn}</p><span>{gameId==='onemore'?(isFr?'30 SECONDES · UNE TOUR · LIEN VALABLE 7 JOURS':'30 SECONDS · ONE TOWER · LINK VALID FOR 7 DAYS'):(isFr?'3 ESSAIS · UNE PARTICIPATION · LIEN VALABLE 7 JOURS':'3 ATTEMPTS · ONE ENTRY · LINK VALID FOR 7 DAYS')}</span>
-            <button type="button" disabled={busy||!userId} onClick={()=>void start()}>{busy?(isFr?'Connexion...':'Connecting...'):challengeId?(isFr?'Entrer dans l arene':'Enter the arena'):(isFr?'Creer mon defi':'Create challenge')}<ArrowRight size={20}/></button>
+            <button type="button" disabled={busy||!userId} onClick={()=>void start()}>{busy?(isFr?'Connexion...':'Connecting...'):challengeId?(isFr?'Entrer dans l’arène':'Enter the arena'):(isFr?'Créer mon défi':'Create challenge')}<ArrowRight size={20}/></button>
         </div>}
     </section>;
 }

@@ -5,6 +5,7 @@ import { lazy, StrictMode, Suspense, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/globals.css'
 import './styles/cartoon.css'
+import './styles/experience.css'
 import App from './App'
 import {RecoveryBoundary} from './components/RecoveryBoundary/RecoveryBoundary'
 const Legal=lazy(()=>import('./components/Legal/Legal').then(m=>({default:m.Legal})));

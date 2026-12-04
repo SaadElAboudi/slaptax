@@ -1,5 +1,6 @@
 const CombatArena=lazy(()=>import('./components/CombatArena/CombatArena').then(m=>({default:m.CombatArena})));
 const SurvivalRoom=lazy(()=>import('./components/Survival/SurvivalRoom').then(m=>({default:m.SurvivalRoom})));
+import {ExperienceState} from './components/ExperienceState/ExperienceState';
 import {isNative,appInvitationUrl} from './platform/environment';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import styles from './App.module.css';
@@ -133,7 +134,7 @@ function App() {
         stats: isFr ? 'Historique' : 'History',
         challenges: isFr ? 'Scores à battre' : 'Score challenges',
     };
-    const activeGameName = sectionLabels[activeTab] || (isFr ? 'Entrainement' : 'Training');
+    const activeGameName = sectionLabels[activeTab] || (isFr ? 'Entraînement' : 'Training');
     const modeStatus: Record<Tab, { label: string; tone: string }> = {
         combat:{label:'LAB · BOTS',tone:styles.statusSolo},
         survival:{label:'4 JOUEURS',tone:styles.statusLive},
@@ -154,19 +155,19 @@ function App() {
             <AchievementToast/>
             {!isNative()&&appInvitationUrl()&&<aside className="native-invitation"><a href={appInvitationUrl()!}>{isFr?'Ouvrir cette invitation dans l’app':'Open this invitation in the app'}</a><span>{isFr?'Si SlapTax est déjà installé sur ton téléphone.':'If SlapTax is already installed on your phone.'}</span></aside>}
 
-            <Suspense fallback={<p className={styles.loading} role="status">{isFr?'Chargement du jeu…':'Loading game…'}</p>}>
+            <Suspense fallback={<ExperienceState kind="loading" title={isFr?'Préparation du jeu…':'Getting your game ready…'}/>}>
             <main className={`${styles.container} ${arenaOpen ? styles.arenaMode : styles.homeMode}`}>
                 {linkChallenge ? <LinkChallenge id={linkChallenge}/> : !arenaOpen ? (
                     <ArenaHome onEnter={enterArena} />
                 ) : (
                     <>
-                        <div className={styles.matchHeader}>
-                            <button type="button" onClick={leaveArena} aria-label={isFr ? 'Retour a l arene' : 'Back to arena'}>
+                        <div className={styles.matchHeader} aria-label={activeGameName}>
+                            <button type="button" onClick={leaveArena} aria-label={isFr ? 'Retour aux jeux' : 'Back to arena'}>
                                 ←
                             </button>
                             <div>
-                                <span>{isFr ? 'SLAP$TAX ARENE' : 'SLAP$TAX ARENA'}</span>
-                                <strong>{activeGameName}</strong>
+                                <span>{isFr ? 'SLAP$TAX · À TOI DE JOUER' : 'SLAP$TAX ARENA'}</span>
+                                <strong>{isFr?'Tous les jeux':'All games'}</strong>
                             </div>
                             <span className={`${styles.modeStatus} ${modeStatus[activeTab].tone}`}>
                                 {modeStatus[activeTab].label}

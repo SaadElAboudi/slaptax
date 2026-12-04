@@ -11,7 +11,7 @@ test('table solo uses a real drag, three declared bots, live physics and a repla
  await page.addInitScript(()=>localStorage.setItem('slaptax_lang','fr'));await page.goto('/');
  await page.getByRole('button',{name:'Jouer Bagarre de Table',exact:true}).click();
  await expect(page.getByRole('heading',{level:3,name:'Bagarre de Table',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+ await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  const game=page.getByTestId('table-game'),canvas=page.getByTestId('table-canvas');await expect(game).toHaveAttribute('data-phase','brawl');
  await expect(canvas).toHaveAttribute('data-opponents','3');await expect(page.getByText('3 ROBOT(S) DANS L’ARÈNE',{exact:true})).toBeVisible();
  await expect(page.getByTestId('table-scene-3d')).toHaveAttribute('data-renderer','webgl');await expect(page.getByTestId('table-scene-3d')).toHaveAttribute('data-thread','worker');await expect(page.getByRole('button',{name:'Se propulser',exact:true})).toBeEnabled();
@@ -37,7 +37,7 @@ test('table duel runs two human players with a server-owned result and no disgui
  const ca=await browser.newContext(info.project.use),cb=await browser.newContext(info.project.use);
  try{
   const first=await ca.newPage(),second=await cb.newPage();await identify(first,a);await identify(second,b);
-  await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of [first,second])await p.getByRole('button',{name:'Entrer dans l arene'}).click();
+  await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of [first,second])await p.getByRole('button',{name:'Entrer dans l’arène'}).click();
   for(const p of [first,second]){await expect(p.getByTestId('table-game')).toHaveAttribute('data-phase','brawl');await expect(p.getByText('2 JOUEURS HUMAINS',{exact:true})).toBeVisible();await expect(p.getByTestId('table-canvas')).toHaveAttribute('data-opponents','1');}
   await expect(first.getByRole('button',{name:'Se propulser',exact:true})).toBeEnabled();
   const surface=first.getByTestId('table-canvas'),beforeY=Number(await surface.getAttribute('data-player-y'));

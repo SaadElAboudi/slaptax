@@ -15,7 +15,7 @@ async function collect(page:Page,state:()=>ToiletState|undefined,id:string,mobil
 test('toilet solo drives with real touch/mouse, collects ducks, boosts and survives successive flushes',async({page,request},info)=>{
  test.setTimeout(45000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const u=await player(request,'CoinCoin');await identify(page,u);const snapshot=observe(page);await page.goto('/');
  await expect(page.getByRole('tabpanel').getByRole('heading',{name:'Palets Panique',exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'Jouer maintenant',exact:true}).click();await expect(page.getByRole('heading',{level:3,name:'Panique aux Toilettes',exact:true})).toBeVisible();await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+ await page.getByRole('button',{name:'Jouer maintenant',exact:true}).click();await expect(page.getByRole('heading',{level:3,name:'Panique aux Toilettes',exact:true})).toBeVisible();await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect(page.getByTestId('toilet-game')).toHaveAttribute('data-phase','brawl');await expect.poll(()=>snapshot()?.bodies.filter(p=>p.bot).length).toBe(3);await expect(page.getByText('SOLO · CONTRE 3 BOTS',{exact:false})).toBeVisible();
  const p=snapshot()!.bodies.find(p=>p.id===u.userId)!,origin={x:p.x,y:p.y};
  const {touch,loot}=await collect(page,snapshot,u.userId,info.project.name.includes('mobile'));expect(loot).toBeGreaterThan(0);await touch.release();
@@ -28,7 +28,7 @@ test('toilet duel uses two humans, actual loot and a server-owned exportable fin
  test.setTimeout(50000);const a=await player(request,'TurboA'),b=await player(request,'TurboB');const {duel}=await post(request,'/api/duels',{challengerId:a.userId,opponentId:b.userId,stake:2,bestOf:1,draft:{challenger:{pick:'toilet',ban:'onemore'},opponent:{pick:'toilet',ban:'onemore'}}});
  for(const u of [a,b])await post(request,`/api/duels/${duel.id}/ban`,{userId:u.userId,gameId:'onemore'});for(const u of [a,b])await post(request,`/api/duels/${duel.id}/ready`,{userId:u.userId,ready:true});await post(request,`/api/duels/${duel.id}/start`,{userId:a.userId});
  const ca=await browser.newContext(info.project.use),cb=await browser.newContext(info.project.use);try{const first=await ca.newPage(),second=await cb.newPage();await identify(first,a);await identify(second,b);const snapshot=observe(first),errors:string[]=[];for(const p of [first,second])p.on('pageerror',e=>errors.push(e.message));
- await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of [first,second])await p.getByRole('button',{name:'Entrer dans l arene'}).click();
+ await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of [first,second])await p.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect(first.getByTestId('toilet-game')).toHaveAttribute('data-phase','brawl');expect(snapshot()!.bodies.every(p=>!p.bot)).toBe(true);expect(snapshot()!.bodies.length).toBe(2);
  const {touch,loot}=await collect(first,snapshot,a.userId,info.project.name.includes('mobile'));expect(loot).toBeGreaterThan(0);
  await expect(first.getByTestId('round-recap')).toBeVisible({timeout:30000});await touch.release();await expect(first.getByTestId('round-evidence')).toContainText('🦆');

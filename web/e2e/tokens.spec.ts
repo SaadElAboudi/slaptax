@@ -36,6 +36,6 @@ test('audio device failure never prevents starting a server-owned practice game'
   }});
  });
  await page.goto('/?tab=training&game=onemore');
- await page.getByRole('button',{name:'Entrer dans l arene',exact:true}).click();
+ await page.getByRole('button',{name:'Entrer dans l’arène',exact:true}).click();
  await expect(page.getByTestId('stack-canvas')).toBeVisible();expect(errors).toEqual([]);
 });

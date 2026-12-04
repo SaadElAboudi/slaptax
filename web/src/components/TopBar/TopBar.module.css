@@ -10,3 +10,8 @@
 .locker button{min-height:44px}
 
 @media(max-width:380px){.topbar{padding-inline:10px;gap:6px}.brand{font-size:20px;min-height:44px}.right{gap:6px}}
+/* Native dialog gives every settings entry the same focus and dismissal behavior. */
+.locker{position:fixed;left:auto;margin:0;top:max(76px,calc(env(safe-area-inset-top) + 70px));color:var(--text);overscroll-behavior:contain}
+.locker::backdrop{background:#101a38b8}
+.locker:not([open]){display:none}
+@media(max-width:600px){.locker{top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));right:12px;max-height:calc(100dvh - 24px);width:calc(100vw - 24px);align-content:start}}

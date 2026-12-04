@@ -21,3 +21,4 @@
  .playing .score{padding:5px;font-size:15px}
  .playing .clock{padding:5px}
 }
+.intro{color:var(--text)}.intro small{color:var(--accent);letter-spacing:1px}.intro p{color:var(--muted)}.kit{background:var(--panel);border:2px solid var(--line);box-shadow:0 4px var(--line);border-radius:var(--radius-lg)}.kit[aria-pressed=true]{border-color:var(--accent);background:var(--surface-raised);box-shadow:0 4px var(--line),inset 0 -3px var(--accent)}.kit span{color:var(--muted)}.start{background:var(--accent);color:var(--ink);border:2px solid var(--line);border-radius:var(--radius-sm);box-shadow:0 4px var(--line)}.notice{color:var(--muted)!important}.overlay{background:#192e5bf2}.overlay h2{color:var(--accent)}

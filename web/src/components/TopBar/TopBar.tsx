@@ -16,7 +16,8 @@ export function TopBar({onHome}: {onHome: () => void}) {
     const safeWallet = Number(wallet ?? 0);
     const isFr = language === 'fr';
     const [draftName, setDraftName] = useState(playerName);
-    const profileButton=useRef<HTMLButtonElement>(null);
+    const savingName=useRef(false),[nameNotice,setNameNotice]=useState('');
+    const profileButton=useRef<HTMLButtonElement>(null),profileDialog=useRef<HTMLDialogElement>(null);
     const [cosmeticError,setCosmeticError]=useState('');
     function chooseCosmetic(choice:{avatar?:string;arena?:string;trail?:string}){setCosmeticError('');void setCosmetics(choice).catch(()=>setCosmeticError(isFr?'Choix non enregistré. Réessaie en ligne.':'Choice not saved. Try again online.'));}
     const [lockerOpen, setLockerOpen] = useState(false);
@@ -29,19 +30,23 @@ export function TopBar({onHome}: {onHome: () => void}) {
     }, [playerName]);
 
     useEffect(() => {
-        const close = (event: KeyboardEvent) => { if (event.key === 'Escape') {setLockerOpen(false);profileButton.current?.focus();} };
-        if (lockerOpen) window.addEventListener('keydown', close);
-        return () => window.removeEventListener('keydown', close);
+        if(!lockerOpen)return;
+        const previous=document.body.style.overflow;
+        document.body.style.overflow='hidden';
+        profileDialog.current?.showModal();
+        return()=>{document.body.style.overflow=previous;profileButton.current?.focus({preventScroll:true});};
     }, [lockerOpen]);
 
-    const commitName = () => {
+    const commitName = async () => {
         const next = draftName.trim();
-        if (!next || next === playerName) return;
-        setProfile(next);
+        if(!next||next===playerName||savingName.current)return;
+        savingName.current=true;setNameNotice(isFr?'Enregistrement…':'Saving…');
+        const saved=await setProfile(next);savingName.current=false;
+        setNameNotice(saved?(isFr?'Pseudo enregistré.':'Nickname saved.'):(isFr?'Pseudo non enregistré. Vérifie ta connexion et réessaie.':'Nickname not saved. Check your connection and try again.'));
     };
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setDraftName(e.target.value);
+        setDraftName(e.target.value);setNameNotice('');
     };
 
     return (
@@ -69,7 +74,14 @@ export function TopBar({onHome}: {onHome: () => void}) {
             </div>
             {tokensOpen&&<TokenWallet onClose={()=>setTokensOpen(false)}/>}
             {lockerOpen && (
-                <div className={styles.locker} role="dialog" aria-label={isFr?'Profil et réglages':'Profile and settings'}>
+                <dialog ref={profileDialog} className={styles.locker} onKeyDown={e=>{
+                    if(e.key!=='Tab')return;
+                    const controls=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]')).filter(el=>el.getClientRects().length>0);
+                    e.preventDefault();
+                    const index=controls.indexOf(document.activeElement as HTMLElement);
+                    const next=e.shiftKey?(index<=0?controls.length-1:index-1):(index+1)%controls.length;
+                    controls[next]?.focus();
+                }} onCancel={e=>{e.preventDefault();setLockerOpen(false);}} aria-label={isFr?'Profil et réglages':'Profile and settings'}>
                     <header>
                         <div>
                             <span>{isFr ? 'TON PROFIL' : 'YOUR PROFILE'}</span>
@@ -82,11 +94,11 @@ export function TopBar({onHome}: {onHome: () => void}) {
                     type="text"
                     value={draftName}
                     onChange={handleNameChange}
-                    onBlur={commitName}
+                    onBlur={()=>void commitName()}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            commitName();
+                            void commitName();
                         }
                     }}
                     maxLength={20}
@@ -94,6 +106,7 @@ export function TopBar({onHome}: {onHome: () => void}) {
                     aria-label={isFr ? 'Nom du joueur' : 'Player name'}
                 />
 </label>
+                    {nameNotice&&<p role="status">{nameNotice}</p>}
                     <button type="button" className={styles.langBtn} onClick={toggleLanguage}>{isFr?'Langue : français':'Language: English'}</button>
                     <div className={styles.feedbackSettings}>
                         <label><Music2 size={17}/>{isFr?'Musique':'Music'}<input type="checkbox" checked={musicOn} onChange={toggleMusic}/></label>
@@ -122,7 +135,7 @@ export function TopBar({onHome}: {onHome: () => void}) {
                     /></>}
                     {cosmeticError&&<p role="alert">{cosmeticError}</p>}
                     <AccountControls/>
-                </div>
+                </dialog>
             )}
         </header>
     );

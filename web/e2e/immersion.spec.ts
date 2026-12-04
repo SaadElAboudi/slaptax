@@ -13,7 +13,7 @@ test('sharp scenery respects reduced motion and pointer aim in a letterboxed sce
   socket.on('framereceived',event=>{try{const state=JSON.parse(String(event.payload));if(state.type==='arena.state'&&state.party?.phase==='brawl')ready=true;}catch{}});
   socket.on('framesent',event=>{try{const action=JSON.parse(String(event.payload));if(action.type==='arena.action'&&action.action==='steer')moves.push(action.x);}catch{}});
  });
- await page.goto('/?tab=training');await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+ await page.goto('/?tab=training');await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect.poll(()=>ready).toBe(true);
  const canvas=page.getByTestId('pigeon-canvas');
  const dimensions=await canvas.evaluate((node:HTMLCanvasElement)=>({width:node.width,height:node.height,ratio:Math.min(2,Math.max(1,devicePixelRatio)),animation:getComputedStyle(node.closest('[data-phase="playing"]')!).animationName}));
@@ -30,5 +30,5 @@ test('sharp scenery respects reduced motion and pointer aim in a letterboxed sce
  }
  await page.screenshot({path:info.outputPath('industrial-pigeon-short-screen.png')});
  await page.getByRole('button',{name:'Quitter l exercice'}).click();
- await expect(page.getByRole('button',{name:'Entrer dans l arene'})).toBeVisible();expect(errors).toEqual([]);
+ await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeVisible();expect(errors).toEqual([]);
 });

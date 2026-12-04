@@ -26,7 +26,7 @@ test('club home keeps the social entry and all games, with usable feedback setti
     expect(new URL(page.url()).searchParams.get('tab')).toBe('defy');expect(errors).toEqual([]);
     await page.evaluate(()=>localStorage.setItem('slaptax_training_game','chroma'));
     await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/?tab=training');
-    await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+    await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
     await expect(page.getByTestId('chroma')).toHaveAttribute('data-phase','mix');
     for(const control of [page.getByTestId('chroma-picker'),page.getByRole('slider',{name:'Teinte'}),page.getByRole('slider',{name:'Saturation'}),page.getByRole('slider',{name:'Luminosite'}),page.getByRole('button',{name:'Verrouiller',exact:true})]){
         expect(await control.evaluate(node=>{const r=node.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);

@@ -27,7 +27,7 @@ interface GameStore {
     skillPool: SkillPool;
     favoriteRivalId: string | null;
     progression: PlayerProgression | null;
-    setProfile: (name: string) => void;
+    setProfile: (name: string) => Promise<boolean>;
     joinSession: (name?: string) => Promise<void>;
     setUserId: (id: string | null) => void;
     setWallet: (amount: number) => void;
@@ -112,11 +112,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     skillPool: 'Rookie',
     favoriteRivalId: null,
     progression: null,
-    setProfile: (name) => {
-        try { localStorage.setItem('slaptax_player_name', name); } catch { /* ignore */ }
-        set({ playerName: name });
-        // Update the display name while retaining this anonymous session.
-        void get().joinSession(name);
+    setProfile: async (name) => {
+        const next=name.trim();if(!next)return false;
+        try{
+            const joined=await api.joinSession(next,get().clientId);
+            const saved=joined.user?.playerName||next;
+            set({userId:joined.userId,playerName:saved});
+            try{localStorage.setItem('slaptax_user_id',joined.userId);localStorage.setItem('slaptax_player_name',saved);}catch{/* Session remains usable without local storage. */}
+            return true;
+        }catch{return false;}
     },
     joinSession: async (name) => {
         const playerName = String(name || get().playerName || 'Player').trim();

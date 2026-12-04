@@ -22,7 +22,7 @@ async function setup(request:APIRequestContext,info:TestInfo,iosChallenger=true)
  // Exercise the compatibility path used by older supported Safari releases.
  await iosPage.addInitScript(()=>Object.defineProperty(CanvasRenderingContext2D.prototype,'roundRect',{value:undefined,configurable:true,writable:true}));
  await Promise.all([iosPage.goto('/?tab=defy'),androidPage.goto('/?tab=defy')]);
- for(const p of [iosPage,androidPage])await p.getByRole('button',{name:'Entrer dans l arene'}).click();
+ for(const p of [iosPage,androidPage])await p.getByRole('button',{name:'Entrer dans l’arène'}).click();
  for(const p of [iosPage,androidPage]){await expect(p.getByTestId('snack-game')).toHaveAttribute('data-variant','chicken');await expect(p.getByTestId('snack-game')).toHaveAttribute('data-phase','brawl');}
  const match=async()=>{const r=await request.get(`/api/duels/${duel.id}/match?userId=${ios.userId}`,{headers:headers(ios)});expect(r.ok()).toBe(true);return (await r.json()).match;};
  expect((await match()).games[0]).toBe('chicken');expect(snapshot.bodies.every((p:any)=>!p.bot)).toBe(true);

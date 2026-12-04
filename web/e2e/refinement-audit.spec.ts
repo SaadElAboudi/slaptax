@@ -6,7 +6,7 @@ for(const size of [{width:320,height:650},{width:390,height:844}]){
   await page.setViewportSize(size);
   await page.addInitScript(()=>{localStorage.setItem('slaptax_lang','fr');localStorage.setItem('slaptax_onboarded','1');});
   await page.goto('/?tab=training&game=chroma');
-  await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+  await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
   const chroma=page.getByTestId('chroma');
   for(let attempt=0;attempt<3;attempt++){
    await expect(chroma).toHaveAttribute('data-phase','mix');
@@ -24,6 +24,6 @@ for(const size of [{width:320,height:650},{width:390,height:844}]){
   await expect(page.getByTestId('practice-next-goal')).toBeVisible({timeout:15000});
   await expect(page.getByRole('button',{name:'Je prends ma revanche',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Je prends ma revanche',exact:true}).tap();
-  await expect(page.getByRole('button',{name:'Entrer dans l arene'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeVisible();
  });
 }

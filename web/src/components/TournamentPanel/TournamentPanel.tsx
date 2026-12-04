@@ -292,7 +292,7 @@ export function TournamentPanel() {
             .reverse().find((entry) => entry.playerAId === userId || entry.playerBId === userId) || null;
     }, [tournament, userId]);
 
-    if(tournament?.status==='cancelled')return <section className={styles.panel} role="status"><h2>{isFr?'Tournoi interrompu':'Tournament interrupted'}</h2><p>{isFr?'Le tournoi a été fermé après une interruption. Aucune victoire ni mise fictive n’est attribuée. Tu peux créer une nouvelle coupe.':'The tournament was closed after an interruption. No artificial winner or stake is awarded. You can create a new cup.'}</p><button type="button" onClick={()=>void leaveRoom()}>{isFr?'Revenir aux tournois':'Back to tournaments'}</button></section>;
+    if(tournament?.status==='cancelled')return <section data-ui="panel" className={styles.panel} role="status"><h2>{isFr?'Tournoi interrompu':'Tournament interrupted'}</h2><p>{isFr?'Le tournoi a été fermé après une interruption. Aucune victoire ni mise fictive n’est attribuée. Tu peux créer une nouvelle coupe.':'The tournament was closed after an interruption. No artificial winner or stake is awarded. You can create a new cup.'}</p><button type="button" onClick={()=>void leaveRoom()}>{isFr?'Revenir aux tournois':'Back to tournaments'}</button></section>;
 
     if (recap && userId) return <RoundRecap match={recap} round={recap.rounds[recap.rounds.length - 1]} userId={userId} isFr={isFr} onContinue={() => setRecap(null)} />;
 
@@ -356,7 +356,7 @@ export function TournamentPanel() {
             && tournament.entrants.every((entrant) => entrant.ready);
 
         return (
-            <section className={styles.panel}>
+            <section data-ui="panel" className={styles.panel}>
                 <header className={styles.hero}>
                     <div>
                         <span>{tournament.visibility === 'public' ? 'PUBLIC CUP' : 'PRIVATE CUP'}</span>
@@ -459,7 +459,7 @@ export function TournamentPanel() {
     }
 
     return (
-        <section className={styles.panel}>
+        <section data-ui="panel" className={styles.panel}>
             <header className={styles.hero}>
                 <div>
                     <span>HUMAN BRACKET</span>

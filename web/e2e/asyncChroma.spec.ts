@@ -36,8 +36,8 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         await expect(target.getByLabel('Lien du defi')).toBeVisible();
     }
     await session(page,'Host');await page.goto('/?tab=training&link=new&game=chroma');
-    await page.getByRole('button',{name:'Creer mon defi'}).click();
-    await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+    await page.getByRole('button',{name:'Créer mon défi'}).click();
+    await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
     await finish(page);
     const link=await page.getByLabel('Lien du defi').inputValue();
     await page.close();
@@ -46,7 +46,7 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         const guest=await context.newPage();await session(guest,'Rival');await guest.goto(link);
         await expect(guest.getByText('Host te defie')).toBeVisible();
         await expect(guest.getByLabel('Comparaison des couleurs')).toHaveCount(0);
-        await guest.getByRole('button',{name:'Entrer dans l arene'}).click();await finish(guest);
+        await guest.getByRole('button',{name:'Entrer dans l’arène'}).click();await finish(guest);
         await expect(guest.getByLabel('Comparaison des couleurs').locator('figure')).toHaveCount(9);
         await guest.reload();await expect(guest.getByLabel('Comparaison des couleurs')).toBeVisible();
         await expect(guest.getByTestId('chroma')).toHaveCount(0);
@@ -61,17 +61,17 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         await hostReturn.screenshot({path:info.outputPath('my-challenges.png'),fullPage:true,animations:'disabled'});
         await hostReturn.getByRole('button',{name:'Historique',exact:true}).click();
         await expect(hostReturn.getByTestId('history-row')).toHaveCount(2);
-        await expect(hostReturn.getByTestId('history-panel')).toContainText('EGALITE');
+        await expect(hostReturn.getByTestId('history-panel')).toContainText('ÉGALITÉ');
         await hostReturn.reload();await expect(hostReturn.getByTestId('history-row')).toHaveCount(2);
         await expect(hostReturn.getByRole('heading',{name:'Historique',exact:true})).toBeVisible();
         await hostReturn.screenshot({path:info.outputPath('link-history.png'),fullPage:true,animations:'disabled'});
         await hostReturn.close();
         await guest.getByRole('link',{name:'Revanche, nouvelles couleurs'}).click();
-        await guest.getByRole('button',{name:'Creer mon defi'}).click();
-        await expect(guest.getByRole('button',{name:'Entrer dans l arene'})).toBeVisible();
+        await guest.getByRole('button',{name:'Créer mon défi'}).click();
+        await expect(guest.getByRole('button',{name:'Entrer dans l’arène'})).toBeVisible();
         expect(guest.url()).not.toBe(link);expect(errors).toEqual([]);
         await guest.goto('/?tab=challenges');
-        await guest.getByRole('tab',{name:'Releves',exact:true}).click();
+        await guest.getByRole('tab',{name:'Relevés',exact:true}).click();
         await expect(guest.getByTestId('owned-challenge')).toHaveCount(1);
         await guest.goto('/?tab=stats');await expect(guest.getByTestId('history-row')).toHaveCount(1);
     }finally{await context.close();}
@@ -80,5 +80,5 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
 test('unavailable presence is not displayed as zero players',async({page})=>{
     await page.addInitScript(()=>{localStorage.setItem('slaptax_onboarded','1');localStorage.setItem('slaptax_lang','fr');});
     await page.route('**/api/presence',route=>route.fulfill({status:503,body:'{}'}));
-    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('button',{name:'Jouer Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l arene'})).toBeEnabled();
+    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('button',{name:'Jouer Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
 });

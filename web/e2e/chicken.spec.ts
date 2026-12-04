@@ -10,7 +10,7 @@ test('new arena is discoverable, runs real practice and accepts touch or keyboar
  test.setTimeout(45000);if(info.project.name.includes('mobile'))await page.setViewportSize({width:320,height:740});
  const u=await user(request,'PoultrySolo'),snapshot=observe(page),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await identify(page,u);await page.goto('/');
  await page.getByRole('button',{name:'Essayer Poule Position',exact:true}).click();await expect(page.getByRole('heading',{name:'Poule Position',exact:true})).toBeVisible();await expect(page.getByRole('group',{name:'Choisis ton combattant'})).toHaveCount(0);
- await page.getByRole('button',{name:'Entrer dans l arene'}).click();await expect.poll(()=>snapshot()?.chicken?.carryLimit).toBe(8000);await expect(page.getByTestId('snack-game')).toHaveAttribute('data-variant','chicken');expect(snapshot()!.bodies.filter(p=>p.bot)).toHaveLength(1);await expect(page.getByTestId('snack-skill')).toHaveCount(0);await expect(page.getByTestId('snack-super')).toHaveCount(0);await expect(page.getByTestId('snack-aim-pad')).toHaveCount(0);await expect(page.getByTestId('snack-game').locator('button').filter({hasText:/^(BAFFE|LANCE)/})).toHaveCount(1);await expect(page.getByTestId('snack-game').getByRole('checkbox')).toHaveCount(0);
+ await page.getByRole('button',{name:'Entrer dans l’arène'}).click();await expect.poll(()=>snapshot()?.chicken?.carryLimit).toBe(8000);await expect(page.getByTestId('snack-game')).toHaveAttribute('data-variant','chicken');expect(snapshot()!.bodies.filter(p=>p.bot)).toHaveLength(1);await expect(page.getByTestId('snack-skill')).toHaveCount(0);await expect(page.getByTestId('snack-super')).toHaveCount(0);await expect(page.getByTestId('snack-aim-pad')).toHaveCount(0);await expect(page.getByTestId('snack-game').locator('button').filter({hasText:/^(BAFFE|LANCE)/})).toHaveCount(1);await expect(page.getByTestId('snack-game').getByRole('checkbox')).toHaveCount(0);
  const actionBox=(await page.getByRole('button',{name:'BAFFE !',exact:true}).boundingBox())!;expect(actionBox.height).toBeGreaterThanOrEqual(64);expect(actionBox.y+actionBox.height).toBeLessThanOrEqual(page.viewportSize()!.height);
  const before=snapshot()!.bodies.find(p=>p.id===u.userId)!.x;
  if(info.project.name.includes('mobile')){const pad=(await page.getByTestId('snack-move-pad').boundingBox())!;const cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pad.x+pad.width*.8,y:pad.y+pad.height/2,id:1}]});await page.waitForTimeout(220);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
@@ -27,7 +27,7 @@ test('two humans play a full poultry duel with a server result and replay',async
  for(const u of[a,b])await post(request,`/api/duels/${duel.id}/ban`,{userId:u.userId,gameId:'onemore'});
  for(const u of[a,b])await post(request,`/api/duels/${duel.id}/ready`,{userId:u.userId,ready:true});await post(request,`/api/duels/${duel.id}/start`,{userId:a.userId});
  const ca=await browser.newContext(info.project.use),cb=await browser.newContext(info.project.use);
- try{const first=await ca.newPage(),second=await cb.newPage(),snapshot=observe(first);await identify(first,a);await identify(second,b);await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of[first,second])await p.getByRole('button',{name:'Entrer dans l arene'}).click();
+ try{const first=await ca.newPage(),second=await cb.newPage(),snapshot=observe(first);await identify(first,a);await identify(second,b);await first.goto('/?tab=defy');await second.goto('/?tab=defy');for(const p of[first,second])await p.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect.poll(()=>snapshot()?.bodies.length).toBe(2);expect(snapshot()!.bodies.every(p=>!p.bot)).toBe(true);await first.getByTestId('snack-game').focus();
  let held='';const start=Date.now();
  while(Date.now()-start<65000){const s=snapshot()!,p=s.bodies.find(p=>p.id===a.userId)!;if(s.winnerId||s.bodies.some(p=>p.captures>=3))break;
@@ -47,7 +47,7 @@ test('two humans play a full poultry duel with a server result and replay',async
 
 for(const viewport of [{width:320,height:650},{width:800,height:390}])test(`one-button poultry fits ${viewport.width}x${viewport.height} without hiding the field or controls`,async({page,request},info)=>{
  test.skip(!info.project.name.includes('mobile'),'Touch layout');await page.setViewportSize(viewport);
- const u=await user(request,'SimplePoule');await identify(page,u);await page.goto('/?tab=training&game=chicken');await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+ const u=await user(request,'SimplePoule');await identify(page,u);await page.goto('/?tab=training&game=chicken');await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect(page.getByTestId('snack-game')).toHaveAttribute('data-phase','brawl');
  for(const target of [page.getByTestId('snack-canvas'),page.getByTestId('snack-move-pad'),page.getByRole('button',{name:'BAFFE !',exact:true})]){
   const b=(await target.boundingBox())!;expect(b.x).toBeGreaterThanOrEqual(0);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(viewport.width);expect(b.y+b.height).toBeLessThanOrEqual(viewport.height);

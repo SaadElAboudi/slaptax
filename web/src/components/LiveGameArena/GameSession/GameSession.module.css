@@ -35,3 +35,9 @@
 .session[data-game-session=combat] .playfield{flex:1;min-height:0;justify-content:stretch;display:flex;flex-direction:column;padding-top:0}
 .session[data-game-session=combat] .hint{display:none}
 @media(max-width:600px){.session{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}}
+/* One recognizable frame around the individual game worlds. */
+.session .header{background:var(--chrome);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;min-height:60px}
+.session .header h2{color:var(--text);font-family:var(--font-display);font-size:16px}.session .header small{color:var(--muted)}
+.session .header button{background:var(--action-secondary);color:var(--text);border:2px solid var(--line);border-radius:10px;font-size:12px;min-height:44px;min-width:44px}.session .header button[aria-expanded=true]{background:var(--accent);color:var(--ink)}
+.session .help{background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:var(--radius-lg);top:84px}.session .help strong{color:var(--accent)}.session .help small{color:var(--muted)}
+@media(max-height:500px){.session .header{min-height:48px;padding:2px 8px;margin-bottom:4px}.session .header small{display:none}}

@@ -17,7 +17,7 @@ test('lower scene controls movement without firing, with an accessible placement
  if(info.project.name.includes('mobile'))await page.setViewportSize({width:320,height:740});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));let state:CarnivalState|undefined;
  page.on('websocket',ws=>ws.on('framereceived',event=>{try{const message=JSON.parse(String(event.payload));if(message.party?.carnival)state=message.party.carnival;}catch{}}));
- await page.addInitScript(()=>localStorage.setItem('slaptax_lang','fr'));await page.goto('/?tab=training&game=pie');await page.getByRole('button',{name:'Entrer dans l arene'}).click();await expect.poll(()=>state?.bodies.length).toBe(2);
+ await page.addInitScript(()=>localStorage.setItem('slaptax_lang','fr'));await page.goto('/?tab=training&game=pie');await page.getByRole('button',{name:'Entrer dans l’arène'}).click();await expect.poll(()=>state?.bodies.length).toBe(2);
  const canvas=page.getByTestId('pie-canvas'),box=(await canvas.boundingBox())!,width=Math.min(box.width,box.height*600/420),left=box.x+(box.width-width)/2,top=box.y+(box.height-width*420/600)/2,x=left+100/600*width,y=top+330/600*width;
  if(info.project.name.includes('mobile')){const c=await page.context().newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}else await page.mouse.click(x,y);
  await expect.poll(()=>state?.bodies.find(p=>!p.bot)?.manual).toBe(true);await expect.poll(()=>state?.bodies.find(p=>!p.bot)?.x).toBeLessThan(.15);

@@ -4,7 +4,7 @@ test('a real banked tower earns one server reward, persists badges and credits t
  await page.addInitScript(()=>{localStorage.setItem('slaptax_lang','fr');localStorage.setItem('slaptax_training_game','onemore');});
  await page.goto('/?tab=training');
  await expect(page.getByTestId('player-wallet')).toHaveAttribute('data-balance','25');
- await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+ await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
  await expect(page.getByTestId('party-arena')).toHaveAttribute('data-phase','stack');
  const drop=page.getByRole('button',{name:'Poser le bloc',exact:true});await expect(drop).toBeEnabled();await drop.click();
  await expect(page.getByTestId('stack-canvas')).toHaveAttribute('data-level','1');

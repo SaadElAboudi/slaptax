@@ -26,6 +26,6 @@ test('report and future-duel block are accessible in settings',async({page,reque
 test('legacy canvas and crypto APIs have a working gameplay fallback',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{localStorage.setItem('slaptax_lang','fr');Object.defineProperty(crypto,'randomUUID',{value:undefined,configurable:true});Object.defineProperty(CanvasRenderingContext2D.prototype,'roundRect',{value:undefined,writable:true,configurable:true});});
  await page.goto('/?tab=training&game=pie');await expect.poll(()=>page.evaluate(()=>localStorage.getItem('slaptax_client_id'))).toMatch(/^[a-f0-9]{48}$/);
- await page.getByRole('button',{name:'Entrer dans l arene'}).click();await expect(page.getByTestId('pie-canvas')).toBeVisible();
+ await page.getByRole('button',{name:'Entrer dans l’arène'}).click();await expect(page.getByTestId('pie-canvas')).toBeVisible();
  await expect.poll(()=>page.getByTestId('pie-canvas').evaluate((canvas:HTMLCanvasElement)=>canvas.getContext('2d')!.getImageData(0,0,1,1).data[3])).toBeGreaterThan(0);expect(errors).toEqual([]);
 });

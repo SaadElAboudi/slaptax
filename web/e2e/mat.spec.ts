@@ -11,7 +11,7 @@ function solve(state:MatState,mate=true){return new Chess(state.fen).moves({verb
 test('MAT French board fits a narrow screen and supports keyboard selection',async({page,request},info)=>{
     test.setTimeout(45000);if(info.project.name.includes('mobile'))await page.setViewportSize({width:320,height:740});
     await identify(page,await player(request,'MatFR'),'fr');const current=watch(page);await page.goto('/');
-    await page.getByRole('button',{name:'Jouer MAT',exact:true}).click();await page.getByRole('button',{name:'Entrer dans l arene'}).click();
+    await page.getByRole('button',{name:'Jouer MAT',exact:true}).click();await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
     await expect(page.getByTestId('party-arena')).toHaveAttribute('data-phase','solve');
     const board=page.getByTestId('mat-board'),box=(await board.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);expect(box.y+box.height).toBeLessThanOrEqual(page.viewportSize()!.height);

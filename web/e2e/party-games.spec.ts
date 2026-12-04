@@ -37,7 +37,7 @@ test('French clock countdown is readable and the touch target is unobstructed', 
     await page.addInitScript(() => localStorage.setItem('slaptax_lang', 'fr'));
     await page.goto('/?tab=training');
     await expect(page.getByRole('heading', { level: 3, name: 'Pile Chrono' })).toBeVisible();
-    await page.getByRole('button', { name: 'Entrer dans l arene' }).click();
+    await page.getByRole('button', { name: 'Entrer dans l’arène' }).click();
     const button = page.getByTestId('clock-button');
     await expect(page.getByTestId('party-arena')).toHaveAttribute('data-phase', 'prepare');
     await button.scrollIntoViewIfNeeded();

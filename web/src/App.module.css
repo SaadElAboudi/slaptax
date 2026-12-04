@@ -183,3 +183,5 @@
 @media(pointer:coarse){.panelArea{animation:none}}
 
 .loading{padding:40px 20px;text-align:center;font-size:16px;color:#e0ecf5}
+
+.matchHeader>div>span{display:none}.matchHeader strong{font-size:16px}.matchHeader{margin:8px 0 14px;min-height:44px}.matchHeader>button{box-shadow:0 2px var(--line)}

@@ -72,8 +72,8 @@ export default function AdminDashboard() {
                 {!data.days.length && <p className={styles.note}>Aucune activite mesuree pour le moment.</p>}
                 <p className={styles.note}>* Deja connectes un jour precedent dans la fenetre conservee. Les 4xx incluent les refus attendus ; les 5xx signalent des erreurs serveur HTTP. Hors sondes de sante, presence et administration.</p>
             </section>
-            <section className={styles.section}><h2>Defis par lien</h2><p className={styles.note}>Etat des defis encore conserves en base, pas un cumul historique. Les participations excluent le createur.</p>
-                <div className={styles.funnel}>{[['Crees', data.links.created], ['Publies', data.links.published], ['Participations', data.links.accepted], ['Terminees', data.links.completed]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{number(Number(value))}</strong></div>)}</div>
+            <section className={styles.section}><h2>Défis par lien</h2><p className={styles.note}>Etat des defis encore conserves en base, pas un cumul historique. Les participations excluent le createur.</p>
+                <div className={styles.funnel}>{[['Créés', data.links.created], ['Publies', data.links.published], ['Participations', data.links.accepted], ['Terminees', data.links.completed]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{number(Number(value))}</strong></div>)}</div>
             </section>
             <footer className={styles.footer}><span>Memoire serveur : {data.memoryMb} Mo</span><span>Processus actif : {Math.floor(data.uptimeSeconds / 60)} min</span><span>Les parties solo locales ne sont pas comptabilisees.</span></footer>
         </>}

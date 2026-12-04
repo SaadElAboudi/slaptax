@@ -89,7 +89,7 @@ export function OnboardingModal({ onComplete }: { onComplete: (tab: Tab) => void
                 {step === steps.length - 1 ? (
                     <div className={styles.modeChoices}>
                         <button type="button" onClick={() => onComplete('training')}>
-                            <strong>{isFr ? 'Entrainement' : 'Training'}</strong>
+                            <strong>{isFr ? 'Entraînement' : 'Training'}</strong>
                             <span>{isFr ? 'Solo · sans mise' : 'Solo · no stakes'}</span>
                         </button>
                         <button type="button" onClick={() => onComplete('defy')}>

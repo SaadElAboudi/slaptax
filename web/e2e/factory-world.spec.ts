@@ -8,7 +8,7 @@ test('factory identity never adds a story gate before the six games',async({page
  await expect(page.getByTestId('factory-episode')).toHaveCount(0);
  await page.getByRole('button',{name:'Jouer Braquage du Goûter',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Braquage du Goûter',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Entrer dans l arene'})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
 });
 
 test('a previous practice does not hide games or change the primary entry',async({page})=>{

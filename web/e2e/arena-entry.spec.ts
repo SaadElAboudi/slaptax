@@ -6,7 +6,7 @@ test('an unavailable server explains entry and reconnects into the same practice
  page.on('request',r=>{if(r.method()==='POST'&&/\/api\/duels$/.test(r.url()))duels++;});
  await page.route('**/api/health*',route=>unavailable?route.fulfill({status:503,contentType:'application/json',body:'{"ok":false}'}):route.continue());
  await page.goto('/?tab=training&game=snack');
- const entry=page.getByRole('button',{name:'Entrer dans l arene'});
+ const entry=page.getByRole('button',{name:'Entrer dans l’arène'});
  await expect(entry).toBeDisabled();await expect(page.getByTestId('entry-connection')).toContainText('Connexion au serveur');
  await page.getByRole('button',{name:'Réessayer la connexion',exact:true}).click();
  await expect(page.getByTestId('entry-connection')).toContainText('Le serveur ne répond pas encore');

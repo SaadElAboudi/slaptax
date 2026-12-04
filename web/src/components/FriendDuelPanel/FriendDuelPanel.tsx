@@ -697,7 +697,7 @@ export function FriendDuelPanel() {
         </section>;
         return (
             <section className={`${styles.final} ${won ? styles.finalWin : styles.finalLoss}`}>
-                <span>{won ? (isFr ? 'VICTOIRE' : 'VICTORY') : (isFr ? 'DEFAITE' : 'DEFEAT')}</span>
+                <span>{won ? (isFr ? 'VICTOIRE' : 'VICTORY') : (isFr ? 'DÉFAITE' : 'DEFEAT')}</span>
                 <h2>{match.score[myRole]} - {match.score[rivalRole]}</h2>
                 {decisiveRound?.moment && userId && <MomentReplay moment={decisiveRound.moment} userId={userId} playerName={playerName} rivalName={match.opponentName} isFr={isFr} />}
                 <div className={`${styles.shareMoment} ${styles[`moment_${shareMoment.kind}`]}`}>
@@ -800,7 +800,7 @@ export function FriendDuelPanel() {
     const rivalReady = !!(room && rivalId && room.readyBy[rivalId]);
 
     return (
-        <section className={styles.panel}>
+        <section data-ui="panel" className={styles.panel}>
             {!duelId && <header className={styles.hero}>
                 <div>
                     <span>{isFr?'À DEUX, EN DIRECT':'TWO PLAYERS, LIVE'}</span>
