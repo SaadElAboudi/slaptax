@@ -1,6 +1,6 @@
 import {FIELD,KITS,WALLS,type Combat,type Command} from '../../gameplay/combatArena';
 export function paintCombat(ctx:CanvasRenderingContext2D,s:Combat,input:Command,width:number,height:number,reduced:boolean){
- const scale=Math.max(width/680,height/900),viewW=width/scale,viewH=height/scale,hero=s.players[0];
+ const scale=width>height?Math.max(width/1200,height/700):Math.max(width/680,height/900),viewW=width/scale,viewH=height/scale,hero=s.players[0];
  const cx=Math.max(viewW/2-60,Math.min(FIELD.width-viewW/2+60,hero.x+hero.aimX*65)),cy=Math.max(viewH/2-90,Math.min(FIELD.height-viewH/2+180,hero.y+hero.aimY*100));
  const ox=width/2-cx*scale,oy=height/2-cy*scale;
  ctx.clearRect(0,0,width,height);ctx.fillStyle='#10232b';ctx.fillRect(0,0,width,height);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
@@ -33,4 +33,14 @@ export function paintCombat(ctx:CanvasRenderingContext2D,s:Combat,input:Command,
  for(const b of s.shots){ctx.strokeStyle=b.super?'#ffe6a3':s.players[b.owner].team===0?'#abfff8':'#ffa6bb';ctx.lineWidth=b.super?10:7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x-b.vx*.016,b.y-b.vy*.016);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill();}
  for(const p of s.sparks){ctx.globalAlpha=Math.min(1,p.life*4);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life*2,0,7);ctx.fill();}ctx.globalAlpha=1;
  ctx.restore();
+ // The objective remains findable when a phone's camera cannot show the center.
+ const zx=ox+FIELD.zone.x*scale,zy=oy+FIELD.zone.y*scale;
+ if(hero.hp>0&&(zx<35||zx>width-35||zy<95||zy>height-160)){
+  const x=Math.max(42,Math.min(width-42,zx)),y=Math.max(108,Math.min(height-170,zy));
+  ctx.save();ctx.translate(x,y);ctx.fillStyle='#10232bef';ctx.strokeStyle='#f6cf7b';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(-27,-22,54,44,12);ctx.fill();ctx.stroke();
+  ctx.save();ctx.rotate(Math.atan2(FIELD.zone.y-hero.y,FIELD.zone.x-hero.x));
+  ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-4,-7);ctx.lineTo(-4,7);ctx.closePath();ctx.fillStyle='#f6cf7b';ctx.fill();ctx.restore();
+  ctx.fillStyle='#fff0c7';ctx.font='700 8px system-ui';ctx.textAlign='center';ctx.fillText('ZONE',0,16);ctx.restore();
+ }
 }

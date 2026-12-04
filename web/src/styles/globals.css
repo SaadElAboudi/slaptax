@@ -312,3 +312,6 @@ button:disabled {
 :root[data-large-text=true] button:not([aria-label*="Slap Tax"]){font-size:16px!important;white-space:normal;overflow-wrap:anywhere}
 
 :root[data-high-contrast=true] button[aria-pressed=true] :is(small,strong,b,span){color:#0b1422!important}
+/* Touch actions respond without double-tap delay; text and page zoom stay available. */
+button,a,summary{touch-action:manipulation}
+@media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}

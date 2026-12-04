@@ -18,13 +18,6 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: DATABASE_URL
-        fromDatabase:
-          name: slaptax-db
-          property: connectionString
-
-databases:
-  - name: slaptax-db
-    region: frankfurt
-    plan: free
-    databaseName: slaptax
-    user: slaptax
+        # External PostgreSQL (Neon): use a direct, non-pooled connection.
+        # Set this secret in the Render dashboard for an existing service.
+        sync: false

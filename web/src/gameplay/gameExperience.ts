@@ -12,6 +12,7 @@ export function prepareGameMode(id:CompetitiveGameId,mode:Tab){
  const url=new URL(location.href);url.searchParams.set('game',id);url.searchParams.delete('room');url.searchParams.delete('invite');url.searchParams.delete('link');history.replaceState({},'',url);
 }
 const tips:Record<string,[string,string,string,string]>={
+ combat:['Le centre de l’arène','Occupe le cercle central sans adversaire pour marquer. Les couvertures arrêtent les tirs : garde ton esquive pour sortir du danger.','The center arena','Hold the center circle without enemies to score. Cover blocks shots: save your dash to escape danger.'],
  stopgo:['La piste du sang-froid','Lâche dès le signal jaune. Trois fautes éliminent. En compétition, seuls les arrivés peuvent se qualifier.','The composure track','Release on the yellow signal. Three faults eliminate you. Only finishers can qualify.'],
  fragile:['L’atelier des mains qui tremblent','Commence au point blanc. Suis les flèches sans couper ; lever le doigt est autorisé. Trois sorties cassent la forme.','The shaky hands workshop','Start at the white dot. Follow the arrows without cutting across; lifting is allowed. Three slips break the shape.'],
  chroma:['Le laboratoire des couleurs','Règle d’abord la teinte, puis la saturation et la luminosité. La vitesse ne donne aucun bonus.','The color lab','Set hue first, then saturation and brightness. Speed gives no bonus.'],

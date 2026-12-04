@@ -31,3 +31,7 @@
 .session .header{min-height:38px;padding-bottom:5px;margin-bottom:2px;border-bottom:0;gap:6px}.session .header h2{font-size:15px;font-weight:850;letter-spacing:-.2px;color:#eee8dc}.session .header small{font-size:8px;letter-spacing:1px;color:#8c98ae}.session .header button{border-color:#ffffff20;border-radius:7px;background:#ffffff05;color:#cbd0dd;font-size:10px;font-weight:700;padding:6px 8px;min-height:36px}.session .hint{font-size:9px;min-height:13px;color:#8f9aaf;padding:4px 0}.session .playfield{justify-content:safe center}.session[data-game-session=stopgo] .hint,.session[data-game-session=fragile] .hint{display:none}
 @media(max-width:600px){.session{padding-left:9px;padding-right:9px}.session .header{min-height:38px}.session .header button{min-height:40px;min-width:40px}.session .header h2{font-size:13px}.session .playfield{justify-content:flex-start;padding-top:3px}}
 .session .header button{min-width:44px;min-height:44px}
+.session[data-game-session=combat]{overflow:hidden;background:#10232b}
+.session[data-game-session=combat] .playfield{flex:1;min-height:0;justify-content:stretch;display:flex;flex-direction:column;padding-top:0}
+.session[data-game-session=combat] .hint{display:none}
+@media(max-width:600px){.session{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}}

@@ -1,6 +1,7 @@
 import simplePlay from '../../../shared/simple-play.json';
 /** Input instructions follow the existing authoritative actions, across every mode. */
 const controls:Record<string,[string,string,string,string]>={
+ combat:['ZQSD / flèches : bouger · Espace : tirer · Maj : esquiver · E : super','Gauche : bouger · Droite : viser et tirer · Occupe le cercle central','WASD / arrows: move · Space: fire · Shift: dash · E: super','Left: move · Right: aim and fire · Hold the center circle'],
  stopgo:['Maintiens Espace pour avancer · relâche au signal LÂCHE','','Hold Space to move · release on LET GO',''],
  fragile:['Clique et suis le contour depuis le point blanc','','Click and follow the outline from the white dot',''],
  snack:["Flèches / ZQSD : bouger · Espace / clic : baffe ou lancer",'',"Arrows / WASD: move · Space / click: slap or throw",''],
@@ -16,4 +17,4 @@ const controls:Record<string,[string,string,string,string]>={
  decoupe:["Trace une ligne puis clique le morceau à servir",'',"Draw a line, then click the piece to serve",''],
  bombpass:['Clic ou Espace : passer quand le repère est dans la zone sûre','Touche Passer la bombe lorsque le repère traverse la zone sûre','Click or Space: pass while the marker is in the safe zone','Tap Pass the bomb while the marker crosses the safe zone'],
 };
-export function gameControls(id:string,fr:boolean,touch:boolean){const p=(simplePlay as Record<string,{gestureFr:string;gestureEn:string}>)[id];return touch&&p?(fr?p.gestureFr:p.gestureEn):controls[id]?.[fr?0:2]|| (p?(fr?p.gestureFr:p.gestureEn):'');}
+export function gameControls(id:string,fr:boolean,touch:boolean){const p=(simplePlay as Record<string,{gestureFr:string;gestureEn:string}>)[id];return touch&&p?(fr?p.gestureFr:p.gestureEn):controls[id]?.[touch?(fr?1:3):(fr?0:2)]||controls[id]?.[fr?0:2]|| (p?(fr?p.gestureFr:p.gestureEn):'');}

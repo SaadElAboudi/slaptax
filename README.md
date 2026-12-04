@@ -169,26 +169,38 @@ npm run qa:e2e
 
 ## Deploy On Render
 
-The repository includes a root `render.yaml` Blueprint. It provisions PostgreSQL,
-builds the React app, and serves the frontend, `/api`, and WebSockets from one
-Node web service.
+The root `render.yaml` Blueprint builds the React app and serves the frontend,
+`/api`, and WebSockets from one Node web service. PostgreSQL is hosted separately
+(for example, on Neon), avoiding Render's expiring free database.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SaadElAboudi/slaptax)
 
-1. Push the repository to GitHub.
-2. In Render, choose **New > Blueprint**.
-3. Connect `SaadElAboudi/slaptax`.
-4. Confirm the `slaptax` service and `slaptax-db` database, then deploy.
+1. Create an empty PostgreSQL database on Neon, preferably in Frankfurt.
+2. In Neon **Connect**, disable **Connection pooling** and copy the direct
+   connection string with SSL enabled. The server uses a session advisory lock;
+   a transaction pooler (hostname containing `-pooler`) is incompatible.
+3. Push the repository to GitHub. For a new Render service, choose
+   **New > Blueprint**, connect `SaadElAboudi/slaptax`, and provide `DATABASE_URL`.
+4. For the existing `slaptax` service, replace `DATABASE_URL` under
+   **Environment** with the new direct connection string, then save and deploy.
+   Blueprint updates with `sync: false` do not replace existing secret values.
+5. Check `/api/startup` for `ready: true` and `/api/health` for HTTP 200.
+
+An empty database is initialized automatically on startup. This starts fresh:
+old accounts, balances, matches, and history are not imported. Existing browser
+sessions may need to be cleared before creating a new profile. No deletion of
+the expired Render database is required for this switch.
 
 The health check is available at `/api/health`.
 
-Render injects `DATABASE_URL` automatically from the Blueprint. Players, active
-matches, wallets, and history therefore survive web-service restarts and deploys.
-Without `DATABASE_URL`, the API keeps using `data/mvp_db.json` locally.
+Set `DATABASE_URL` as a secret in Render, never in Git. Players, active matches,
+wallets, and history survive web-service restarts and deploys. Without
+`DATABASE_URL`, local development uses `data/mvp_db.json`; production refuses
+to start without PostgreSQL.
 
 ### Production environment
 
-- `DATABASE_URL`: PostgreSQL connection string; configured by `render.yaml`.
+- `DATABASE_URL`: direct PostgreSQL connection string; set in Render Environment.
 - `HOST`: `0.0.0.0` on Render.
 - `PORT`: provided automatically by Render.
 - `PG_POOL_SIZE`: optional, defaults to `4`.
