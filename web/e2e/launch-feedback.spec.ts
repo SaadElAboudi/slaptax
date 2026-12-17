@@ -9,7 +9,6 @@ test('new visitors get French, one primary entry, a free friend challenge and re
  const cards=page.locator('#games article:visible');await expect(cards).toHaveCount(3);
  for(const card of await cards.all()){await expect(card.getByRole('link').first()).toHaveAttribute('href',/tab=training&game=/);await expect(card.getByRole('img',{name:/aperçu animé/})).toBeVisible();await expect(card).toContainText(/s (maximum|·)|≈/);}
  await expect(page.getByText('Des jetons pour les duels, jamais de l’argent.')).toBeVisible();
- await page.screenshot({path:'/private/tmp/slaptax-home-mobile.png',animations:'disabled'});
  await page.screenshot({path:info.outputPath('home-feedback-mobile.png'),fullPage:true,animations:'disabled'});
  await start.click();await expect(page.getByRole('button',{name:'Jouer ma manche',exact:true})).toBeVisible();
 });

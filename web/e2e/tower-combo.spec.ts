@@ -11,6 +11,7 @@ for(const mode of ['practice','shared'])test(`three real perfect drops earn auto
   const Native=window.WebSocket;
   window.WebSocket=class extends Native{constructor(url:string|URL,protocols?:string|string[]){super(url,protocols);this.addEventListener('message',event=>{try{const data=JSON.parse(String(event.data));if(data.type==='arena.state'&&data.party?.id==='onemore')(window as unknown as {towerSample:unknown}).towerSample={run:Object.values(data.party.runs)[0],at:performance.now()};}catch{}});}};
   localStorage.setItem('slaptax_lang','fr');localStorage.setItem('slaptax_training_game','onemore');});await page.goto(mode==='shared'?'/?tab=training&link=new&game=onemore':'/?tab=training');if(mode==='shared')await page.getByRole('button',{name:'Jouer ma manche',exact:true}).click();else await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
+ if(mode==='shared'){await expect(page).toHaveURL(/link=[a-f0-9-]{36}/);await expect(page.getByTestId('stack-challenge')).toBeVisible();}
  const actor=await page.evaluate(()=>({userId:localStorage.getItem('slaptax_user_id')!,clientId:localStorage.getItem('slaptax_client_id')!}));
  const endpoint=`/api/link-challenges/${new URL(page.url()).searchParams.get('link')}`;
  async function sharedDrop(perfect:boolean){
