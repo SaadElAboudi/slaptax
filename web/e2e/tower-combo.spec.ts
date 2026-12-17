@@ -40,6 +40,7 @@ for(const mode of ['practice','shared'])test(`three real perfect drops earn auto
   await expect.poll(()=>run?.perfectStreak).toBe(i);
  }
  await expect(page.getByTestId('tower-support')).toHaveAttribute('data-protected','true');await expect(page.getByTestId('tower-support')).toContainText('BOUÉE AUTOMATIQUE');await page.screenshot({path:info.outputPath('earned-lifeline.png'),fullPage:true});
+ const previousWidth=run!.layers!.slice(-1)[0].width;
  // Deliberately place one offset block, using real movement and server collision.
  if(mode==='shared')await sharedDrop(false);else await page.evaluate(source=>new Promise<void>((resolve,reject)=>{
   const predict=eval(`(${source})`) as typeof interpolateTower,deadline=performance.now()+10000;
@@ -49,7 +50,11 @@ for(const mode of ['practice','shared'])test(`three real perfect drops earn auto
    if(performance.now()>deadline){reject(new Error('No real offset drop window'));return;}requestAnimationFrame(tick);
   };requestAnimationFrame(tick);
  }),interpolateTower.toString());
- await expect(page.getByTestId('stack-canvas')).toHaveAttribute('data-level','4');const narrow=run!.layers!.slice(-1)[0].width;
+ await expect(page.getByTestId('stack-canvas')).toHaveAttribute('data-level','4');
+ // DOM rendering and the test response listener finish independently. Wait for
+ // the observed server snapshot before asserting its fourth-layer width.
+ await expect.poll(()=>run?.level).toBe(4);const narrow=run!.layers!.slice(-1)[0].width;
+ expect(narrow).toBeGreaterThan(0);expect(narrow).toBeLessThan(previousWidth);
  await expect(page.getByTestId('tower-repair')).toHaveCount(0);expect(run!.layers!.slice(-1)[0].width).toBe(narrow);expect(run?.level).toBe(4);expect(run?.buoy).toBe(true);
  await page.screenshot({path:info.outputPath('tower-automatic-protection.png')});
  await page.getByRole('button',{name:mode==='shared'?'Sécuriser ma tour · 4':'Securiser',exact:true}).click();if(mode==='shared'){await expect(page.getByText('DEFI PRET',{exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'4 blocs'})).toBeVisible();}else await expect(page.getByTestId('solo-victory').getByRole('progressbar',{name:'Score de maîtrise'})).toHaveAttribute('aria-valuenow','200');await expect(page.getByTestId('player-wallet')).toHaveAttribute('data-balance',String(economy.welcome+(mode==='shared'?0:economy.practiceReward)));expect(errors).toEqual([]);

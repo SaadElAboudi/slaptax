@@ -19,3 +19,7 @@ Environnement temporaire Node 22.16.0 ARM64, car les exécutables récents préi
 ## Limites
 
 Les scores restent déclaratifs ; pas de classement officiel ni de preuve de performance. Aucun test physique Android/iPhone, mesure de rétention ou publication TikTok. La compilation native locale est indisponible faute de Xcode complet et de chaîne Android utilisable ; les binaires Android et iOS simulateur sont confiés au workflow GitHub existant. Une synchronisation Capacitor seule ne met pas à jour une application installée. Les artefacts CI non signés ne constituent pas une publication en store.
+
+## Stabilisation du contrôle CI existant
+
+La première exécution GitHub a validé desktop et les trois nouveaux jeux sur mobile, mais a exposé une course dans `tower-combo.spec.ts` : l’état observé par le test pouvait encore être celui du troisième bloc alors que le DOM affichait le quatrième. Le contrôle attend maintenant explicitement le niveau 4 côté snapshot et vérifie que la largeur est positive et inférieure à celle du bloc précédent. Les modes entraînement et défi partagé passent chacun trois répétitions sur mobile (six réussites), sans modifier les règles du jeu ni désactiver le scénario.
