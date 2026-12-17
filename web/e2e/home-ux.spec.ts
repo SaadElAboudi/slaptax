@@ -1,7 +1,6 @@
 import {test,expect} from '@playwright/test';
 // Trace screenshots stall WebGL; retain real frame checks and failure screenshots.
 test.use({reducedMotion:'no-preference',trace:'off'});
-import selection from '../../shared/game-selection.json' with {type:'json'};
 
 test.beforeEach(async({page},info)=>{
  if(info.project.name.includes('mobile'))await page.setViewportSize({width:320,height:650});
@@ -9,25 +8,26 @@ test.beforeEach(async({page},info)=>{
  await page.goto('/');
 });
 
-test('home offers six distinct games and an immediate first play',async({page},info)=>{
+test('home highlights three games and offers an immediate friend challenge',async({page},info)=>{
  const games=page.locator('#games');
  await expect(games.locator('article')).toHaveCount(6);
- await expect(games.getByRole('heading',{level:3})).toHaveText(selection.map(g=>g.labelFr));
- const start=page.getByRole('link',{name:'Jouer maintenant',exact:true});await expect(start).toBeInViewport();
+ await expect(games.locator('article:visible')).toHaveCount(3);
+ await expect(games.getByRole('heading',{level:3})).toHaveText(['Bagarre de Table','Tour de Trop','Chef Couic']);
+ const start=page.getByRole('link',{name:'Jouer puis défier un ami',exact:true});await expect(start).toBeInViewport();
  for(const id of ['toilet','pigeon','lift','balloon','garde','bombpass'])await expect(games.locator(`[data-game="${id}"]`)).toHaveCount(0);
- const targets=await games.locator('button,a').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{width:r.width,height:r.height};}));
+ const targets=await games.locator('button:visible,a:visible').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{width:r.width,height:r.height};}));
  for(const box of targets){expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width+1);
  expect(await page.evaluate(()=>innerWidth)).toBeLessThanOrEqual(page.viewportSize()!.width+1);
  await page.screenshot({path:info.outputPath('home-six-games.png'),animations:'disabled',timeout:5000});
- await start.click();await expect(page.getByRole('heading',{name:'SLAP / ZONE',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Lancer le combat',exact:true})).toBeEnabled();
+ await start.click();await expect(page.getByTestId('link-challenge')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Jouer ma manche',exact:true})).toBeEnabled();
 });
 
 test('score challenge begins from its game card without a mode picker',async({page})=>{
  await page.getByRole('link',{name:'Défi de score : Chef Couic',exact:true}).click();
  await expect(page.getByTestId('link-challenge')).toBeVisible();
- await expect(page.getByRole('button',{name:'Créer mon défi',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Jouer ma manche',exact:true})).toBeEnabled();
  expect(new URL(page.url()).searchParams.get('game')).toBe('decoupe');
 });
 

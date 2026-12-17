@@ -11,3 +11,5 @@
 .colors figure>span { display:block; height:52px; border-radius:6px; border:1px solid #ffffff30; }
 .colors figcaption { font-size:11px; margin-top:5px; overflow-wrap:anywhere; color:#d2d2df; }
 .panel{background:var(--panel);border:3px solid var(--line);border-radius:18px;box-shadow:0 6px var(--line)}.brief p,.brief>span,.round{color:#d1e3ff}.panel button,.new{background:var(--accent);color:#17294e;border:2px solid var(--line);border-radius:10px;box-shadow:0 4px var(--line)}.link{background:var(--field);border:2px solid var(--line);color:white}.result h3{color:var(--accent);font-family:var(--font-display)}
+
+.result[data-testid="challenge-rivalry"]{padding:20px;border:2px solid var(--accent);border-radius:14px;background:var(--panel)}.result[data-testid="challenge-rivalry"] .new{background:var(--accent)!important;color:var(--ink)!important;font-size:16px;min-height:54px}.new:focus-visible{outline:3px solid var(--accent);outline-offset:4px}

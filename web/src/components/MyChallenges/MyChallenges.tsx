@@ -1,3 +1,4 @@
+import {challengeUrl} from '../../gameplay/challengeExperience';
 import {AppLink} from '../AppLink/AppLink';
 import {ExperienceState} from '../ExperienceState/ExperienceState';
 import {publicUrl} from '../../platform/environment';
@@ -45,11 +46,12 @@ export function MyChallenges() {
         {loading?<ExperienceState kind="loading" title={isFr?'Chargement…':'Loading…'}/>:!filtered.length&&!error?<ExperienceState kind="empty" title={isFr?'Le prochain score à battre sera le tien.':'Set the next score to beat.'} description={isFr?'Choisis un jeu ci-dessus, joue puis partage ton lien.':'Choose a game above, play and share your link.'}/>:null}
         {filtered.map(item=><article key={item.id} className={styles.challenge} data-testid="owned-challenge">
             <div className={styles.summary}><div className={styles.poster}><GamePoster gameId={item.gameId}/></div><div><h3>{gameLabel(item.gameId,isFr)}</h3><p>{item.isHost?(isFr?'Ton défi':'Your challenge'):item.hostName}</p><time>{new Date(item.createdAt).toLocaleDateString(isFr?'fr-FR':'en-US')}</time></div><strong>{item.expired?(isFr?'Expiré':'Expired'):item.status==='done'?(isFr?'Terminé':'Finished'):item.status==='playing'?(isFr?'En cours':'In progress'):(isFr?'À jouer':'Ready')}</strong></div>
+            {item.rivalry&&<p><strong>{item.rivalry.ownWins} – {item.rivalry.rivalWins}</strong> · {isFr?'Toi contre':'You vs'} {item.rivalry.rivalName} · {item.rivalry.draws} {isFr?'égalité(s)':'draw(s)'}</p>}
             <p className={styles.count}>{item.finishedCount}/{item.participantCount} {isFr?'participations terminées':'completed entries'}{item.participantCount===1&&item.isHost?' · '+(isFr?'En attente d’un ami':'Waiting for a friend'):''}</p>
             {item.standings.length>0?<details open={items.length===1}><summary>{isFr?'Classement du défi':'Challenge standings'}</summary><ol className={styles.standings}>{item.standings.map(player=><li key={player.userId} data-self={player.isSelf}><b>{player.rank}</b><span>{player.name}{player.isSelf?' · '+(isFr?'Toi':'You'):''}</span><strong>{linkScore(item.gameId,player.score,isFr)}</strong></li>)}</ol></details>:<p>{isFr?'Classement masqué avant la fin de ta participation.':'Standings hidden until you finish.'}</p>}
             <div className={styles.actions}>{!item.expired&&<a href={`/?tab=training&link=${item.id}&game=${item.gameId}`}>{item.status==='done'?(isFr?'Mon résultat':'My result'):(isFr?'Jouer':'Play')}<ArrowRight size={16}/></a>}
                 {!item.expired&&item.published&&<><button type="button" onClick={()=>void share(item,true)} title={isFr?'Partager le défi':'Share challenge'} aria-label={isFr?'Partager le défi':'Share challenge'}><Share2 size={17}/></button><button type="button" onClick={()=>void share(item,false)} title={isFr?'Copier le lien':'Copy link'} aria-label={isFr?'Copier le lien':'Copy link'}><Copy size={17}/></button></>}
-                <a href={`/?tab=training&link=new&game=${item.gameId}`}><RotateCcw size={16}/>{isFr?'Revanche':'Rematch'}</a></div>
+                {!item.expired&&item.rivalry?.canRematch?<a href={challengeUrl(item.gameId,item.id,item.rivalry.rivalId)}><RotateCcw size={16}/>{isFr?'Revanche':'Rematch'}</a>:<a href={challengeUrl(item.gameId)}>{isFr?'Nouveau défi':'New challenge'}</a>}</div>
         </article>)}
     </section>;
 }

@@ -1,17 +1,16 @@
 import {test,expect} from '@playwright/test';
-test('new visitors get French, one primary entry, accurate bot counts and real navigation links',async({page},info)=>{
+test('new visitors get French, one primary entry, a free friend challenge and real navigation links',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/');
  await expect(page.getByRole('heading',{level:1,name:'Tu peux faire mieux ?'})).toBeVisible();
- const start=page.getByRole('link',{name:'Jouer maintenant',exact:true});await expect(start).toHaveAttribute('href','/?tab=combat');await expect(start).toBeInViewport();
- await expect(page.getByText('1 joueur · 5 robots · 90 s maximum',{exact:true})).toBeVisible();
+ const start=page.getByRole('link',{name:'Jouer puis défier un ami',exact:true});await expect(start).toHaveAttribute('href','/?tab=training&link=new&game=decoupe');await expect(start).toBeInViewport();
+ await expect(page.getByText('Sans inscription · Sans mise · Un lien à partager après ta partie',{exact:true})).toBeVisible();
  expect(await page.locator('[data-testid=club-home]').evaluate(el=>el.firstElementChild?.tagName)).toBe('HEADER');
  const more=page.locator('details').filter({has:page.locator('summary').filter({hasText:'Autres modes et résultats'})}).first();await expect(more).not.toHaveAttribute('open');
- const cards=page.locator('#games article');await expect(cards).toHaveCount(6);
+ const cards=page.locator('#games article:visible');await expect(cards).toHaveCount(3);
  for(const card of await cards.all()){await expect(card.getByRole('link').first()).toHaveAttribute('href',/tab=training&game=/);await expect(card.getByRole('img',{name:/aperçu animé/})).toBeVisible();await expect(card).toContainText(/s (maximum|·)|≈/);}
  await expect(page.getByText('Des jetons pour les duels, jamais de l’argent.')).toBeVisible();
- await page.screenshot({path:'/private/tmp/slaptax-home-mobile.png',animations:'disabled'});
  await page.screenshot({path:info.outputPath('home-feedback-mobile.png'),fullPage:true,animations:'disabled'});
- await start.click();await expect(page.getByRole('button',{name:'Lancer le combat',exact:true})).toBeVisible();
+ await start.click();await expect(page.getByRole('button',{name:'Jouer ma manche',exact:true})).toBeVisible();
 });
 test('preview animations honor reduced motion and keyboard navigation preserves hrefs',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');

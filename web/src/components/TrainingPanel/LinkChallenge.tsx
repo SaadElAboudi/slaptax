@@ -1,4 +1,6 @@
 import {GameSession} from '../LiveGameArena/GameSession/GameSession';
+import {challengeUrl} from '../../gameplay/challengeExperience';
+import {api} from '../../api/client';
 import {publicUrl} from '../../platform/environment';
 import {canShareLink,shareLink,copyText} from '../../platform/sharing';
 import {apiUrl,sessionHeaders} from '../../platform/environment';
@@ -17,14 +19,15 @@ import { useSfx } from '../../hooks/useSfx';
 
 interface Challenge {id:string;gameId:'trace'|'decoupe'|'chroma'|'onemore';hostName:string;expiresAt:number;published:boolean}
 interface ColorRound {attempt:number;color:number[];colors:Record<string,number[]>}
-interface Snapshot {challenge:Challenge;party?:PartyState;result?:{hostId:string;ownRun?:PartyRun;hostRun?:PartyRun;ownScore:number;hostScore:number;ownHistory:DrawingState['history'];hostHistory:DrawingState['history'];ownColors:ColorRound[];hostColors:ColorRound[];isHost:boolean}}
+interface Rivalry {round:number;rivalId:string;rivalName:string;ownWins:number;rivalWins:number;draws:number;waitingForRival:boolean;canRematch:boolean}
+interface Snapshot {rivalry?:Rivalry|null;challenge:Challenge;party?:PartyState;result?:{hostId:string;ownRun?:PartyRun;hostRun?:PartyRun;ownScore:number;hostScore:number;ownHistory:DrawingState['history'];hostHistory:DrawingState['history'];ownColors:ColorRound[];hostColors:ColorRound[];isHost:boolean}}
 
 export function LinkChallenge({id}:{id:string}) {
     const {userId,language,playerName}=useGameStore(), isFr=language==='fr';
     const {activateAudio,playDraw}=useSfx();
     const [data,setData]=useState<Snapshot|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
     const [challengeId,setChallengeId]=useState(id==='new'?'':id);
-    const sequence=useRef(0), mounted=useRef(true);
+    const sequence=useRef(0), mounted=useRef(true), autoStart=useRef(false);
     const queryGame=new URLSearchParams(location.search).get('game');
     const requested=queryGame==='onemore'?'onemore':queryGame==='chroma'?'chroma':queryGame==='decoupe'?'decoupe':'trace';
     const gameId=data?.challenge.gameId||requested, game=getCompetitiveGame(gameId)!;
@@ -44,16 +47,22 @@ export function LinkChallenge({id}:{id:string}) {
         if(!challengeId||!userId)return;
         let stopped=false,timer=0;
         const poll=async()=>{
-            try{const result=await request('state');if(result.party?.phase==='done')return;}
+            try{const result=await request('state');if(result.party?.phase==='done'){if(!stopped)timer=window.setTimeout(poll,10000);return;}}
             catch(e){if(!stopped)setError((e as Error).message);}
             if(!stopped)timer=window.setTimeout(poll,gameId==='onemore'?100:300);
         };void poll();return()=>{stopped=true;clearTimeout(timer);++sequence.current;};
     },[challengeId,userId,request,gameId]);
+    useEffect(()=>{
+        if(!challengeId||!autoStart.current)return;
+        autoStart.current=false;
+        setBusy(true);
+        void request('start').catch(e=>setError((e as Error).message)).finally(()=>setBusy(false));
+    },[challengeId,request]);
     async function start() {
         if(busy||!userId)return;setBusy(true);
         void activateAudio();
         try {
-            if(!challengeId){const created=await request('',{gameId});setChallengeId(created.challenge.id);
+            if(!challengeId){const created=await request('',{gameId,...(new URLSearchParams(location.search).get('rematch')?{rematchOf:new URLSearchParams(location.search).get('rematch'),rivalId:new URLSearchParams(location.search).get('rival')}: {})});autoStart.current=true;setChallengeId(created.challenge.id);
                 const params=new URLSearchParams(location.search);params.set('link',created.challenge.id);history.replaceState({},'',`/?${params}`);
             }else await request('start');
         }catch(e){setError((e as Error).message);}finally{setBusy(false);}
@@ -64,8 +73,9 @@ export function LinkChallenge({id}:{id:string}) {
     }
     const url=`${publicUrl()}?tab=training&link=${challengeId}&game=${gameId}&lang=${isFr?'fr':'en'}`;
     async function share(native:boolean) {
-        try{if(native&&canShareLink())await shareLink({title:`${gameLabel(gameId,isFr)} · SLAP$TAX`,text:isFr?'Tu peux faire mieux ?':'Can you beat this?',url});
-            else {await copyText(url);setMessage(isFr?'Lien copié':'Link copied');}}
+        try{if(native&&canShareLink())await shareLink({title:`${gameLabel(gameId,isFr)} · SLAP$TAX`,text:isFr?`Mon score : ${data?.result?scoreText(data.result.ownScore):''}. Tu peux faire mieux ?`:`My score: ${data?.result?scoreText(data.result.ownScore):''}. Can you beat this?`,url});
+            else {await copyText(url);setMessage(isFr?'Lien copié':'Link copied');}
+            if(userId)void api.trackProductEvent(native&&canShareLink()?'share_opened':'share_link_copied',userId,{challengeId,gameId}).catch(()=>undefined);}
         catch(e){if((e as Error).name!=='AbortError')setMessage(isFr?'Copie le lien ci-dessous.':'Copy the link below.');}
     }
     const result=data?.result, party=data?.party;
@@ -92,16 +102,17 @@ export function LinkChallenge({id}:{id:string}) {
                     ...(!result.isHost?[{label:data.challenge.hostName,rgb:result.hostColors[i].colors[hostId]}]:[]),
                 ].map((item,j)=><figure key={j}><span style={{background:colorCss(item.rgb)}}/><figcaption>{item.label}</figcaption></figure>)}</div>)}
             </div>}
+            {data.rivalry&&<div className={styles.result} data-testid="challenge-rivalry"><span>{isFr?'VOTRE RIVALITÉ':'YOUR RIVALRY'} · {isFr?'MANCHE':'ROUND'} {data.rivalry.round}</span><h3>{data.rivalry.ownWins} – {data.rivalry.rivalWins}</h3><p>{isFr?'Toi contre':'You vs'} {data.rivalry.rivalName} · {data.rivalry.draws} {isFr?'égalité(s)':'draw(s)'}</p>{data.rivalry.canRematch?<a className={styles.new} href={challengeUrl(gameId,challengeId,data.rivalry.rivalId)}>{isFr?'Prendre ma revanche':'Play the rematch'}<ArrowRight size={20}/></a>:<p>{isFr?'Ton ami doit terminer cette manche. Envoie-lui le lien.':'Your friend needs to finish this round. Send them the link.'}</p>}</div>}
             <div className={styles.actions}><button type="button" onClick={()=>void share(true)}><Share2 size={18}/>{isFr?'Envoie ton score à un ami':'Send your score to a friend'}</button><button type="button" onClick={()=>void share(false)} aria-label={isFr?'Copier le lien':'Copy link'} title={isFr?'Copier le lien':'Copy link'}><Copy size={18}/></button></div>
             <input className={styles.link} readOnly value={url} aria-label={isFr?'Lien du defi':'Challenge link'} onFocus={e=>e.target.select()}/>
             <p role="status">{message}</p>
-            <a className={styles.new} href={`/?tab=training&link=new&game=${gameId}`}>{gameId==='chroma'?(isFr?'Revanche, nouvelles couleurs':'Rematch, new colors'):(isFr?'Créer un nouveau challenge':'Create a new challenge')}<ArrowRight size={18}/></a>
-            <MomentReplay moment={{gameId,players,scores:{[userId!]:result.ownScore,...(!result.isHost?{[hostId]:result.hostScore}:{})},runs:{},summary:party.summary,
+            <a className={styles.new} href={`/?tab=training&link=new&game=${gameId}`}>{isFr?'Nouveau défi indépendant':'New standalone challenge'}<ArrowRight size={18}/></a>
+            <MomentReplay challengeLink={url} moment={{gameId,players,scores:{[userId!]:result.ownScore,...(!result.isHost?{[hostId]:result.hostScore}:{})},runs:{},summary:party.summary,
                 replay:[{at:0,state:{...party,...(gameId==='onemore'?{runs:{[userId!]:result.ownRun||{},...(!result.isHost?{[hostId]:result.hostRun||{}}:{})}}:{}),drawing:{history:combined||[]},...(lastColor?{feedback:{color:lastColor.color,colors:{...(!result.isHost?hostColor?.colors:{}),...lastColor.colors}}}:{})}}]}} userId={userId!} playerName={playerName} rivalName={data.challenge.hostName} isFr={isFr}/>
         </>:party?challengeScene(<><div className={styles.round}><span>{isFr?'ESSAI':'ATTEMPT'} {gameId==='onemore'?(isFr?'TOUR UNIQUE':'ONE TOWER'):`${party.attempt}/3`}</span><b>{isFr?'SCORE RIVAL MASQUE':'RIVAL SCORE HIDDEN'}</b></div>{gameId==='onemore'?<StackChallenge party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={a=>void send(a)}/>:gameId==='chroma'?<Chroma key={party.turn} party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={(a,p)=>void send(a,p)}/>:<Drawing key={party.turn} party={party} identity={userId||''} active={!error&&!busy} isFr={isFr} send={(a,p)=>void send(a,p)}/>}</>):<div className={styles.brief}>
             <GamePoster gameId={gameId}/><h3>{data?.challenge.published?`${data.challenge.hostName} ${isFr?'te defie':'challenges you'}`:(isFr?'A toi de fixer la barre.':'Set the bar.')}</h3>
             <p>{isFr?game.ruleFr:game.ruleEn}</p><span>{gameId==='onemore'?(isFr?'30 SECONDES · UNE TOUR · LIEN VALABLE 7 JOURS':'30 SECONDS · ONE TOWER · LINK VALID FOR 7 DAYS'):(isFr?'3 ESSAIS · UNE PARTICIPATION · LIEN VALABLE 7 JOURS':'3 ATTEMPTS · ONE ENTRY · LINK VALID FOR 7 DAYS')}</span>
-            <button type="button" disabled={busy||!userId} onClick={()=>void start()}>{busy?(isFr?'Connexion...':'Connecting...'):challengeId?(isFr?'Entrer dans l’arène':'Enter the arena'):(isFr?'Créer mon défi':'Create challenge')}<ArrowRight size={20}/></button>
+            <button type="button" disabled={busy||!userId} onClick={()=>void start()}>{busy?(isFr?'Connexion...':'Connecting...'):challengeId?(isFr?'Entrer dans l’arène':'Enter the arena'):(isFr?'Jouer ma manche':'Play my round')}<ArrowRight size={20}/></button>
         </div>}
     </section>;
 }

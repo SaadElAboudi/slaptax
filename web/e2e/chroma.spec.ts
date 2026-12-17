@@ -18,6 +18,7 @@ async function identify(page:Page,user:Awaited<ReturnType<typeof player>>) {
 test('CHROMA solo uses the picker, expires automatically and credits only the configured practice reward',async({page,request},info)=>{
     test.setTimeout(90000);
     await identify(page,await player(request,'ColorSolo')); await page.goto('/');
+    await page.getByRole('button',{name:'Explore other games',exact:true}).click();
     await page.getByRole('link',{name:'Play solo: CHROMA',exact:true}).click();
     await page.getByRole('button',{name:'Enter the arena'}).click();
     const chroma=page.getByTestId('chroma');

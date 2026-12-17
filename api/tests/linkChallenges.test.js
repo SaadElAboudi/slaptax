@@ -179,3 +179,40 @@ test('tower shared challenge preserves automatic protection and score without ma
  assert.equal(run().buoy,true);const base=run().layers.at(-1);f.advance((base.x+.08)/(1-base.width)/(.65+run().level*.07)*1000);action('drop');assert.equal(run().level,4);const width=run().layers.at(-1).width;const denied=f.api.playLinkChallenge(challenge.id,'action',{...f.host,action:'repair',turn:data.party.turn});assert.ok(denied.code>=400);assert.equal(run().layers.at(-1).width,width);assert.equal(run().repairs,0);assert.equal(run().buoy,true);action('bank');assert.equal(data.result.ownScore,4);assert.equal(data.result.ownRun.repairs,0);
  const restored=f.restart().playLinkChallenge(challenge.id,'state',f.host);assert.equal(restored.result.ownRun.repairs,0);assert.deepEqual(f.store.read().users.map(u=>u.wallet),before);
 });
+
+test('friend rematches preserve series scores, reject premature and foreign entries, and survive restart',()=>{
+    const f=setup(),{challenge}=f.api.createLinkChallenge({...f.host,gameId:'decoupe'});
+    finish(f,challenge.id,f.host);
+    assert.equal(f.api.createLinkChallenge({...f.host,gameId:'decoupe',rematchOf:challenge.id}).code,409);
+    const first=finish(f,challenge.id,f.friend);
+    assert.equal(first.rivalry.completedRounds,1);
+    assert.equal(first.rivalry.canRematch,true);
+    const body={...f.friend,gameId:'decoupe',rematchOf:challenge.id,rivalId:f.host.userId};
+    const next=f.api.createLinkChallenge(body);
+    assert.equal(next.challenge.round,2);
+    assert.equal(f.api.createLinkChallenge(body).challenge.id,next.challenge.id);
+    assert.equal(f.api.createLinkChallenge({...body,rivalId:'stranger'}).code,403);
+    assert.equal(f.api.createLinkChallenge({...body,gameId:'chroma'}).code,400);
+    const third=createService(f.store).joinSession('Stranger','cc');
+    assert.equal(f.api.playLinkChallenge(next.challenge.id,'start',{userId:third.userId,clientId:'cc'}).code,403);
+    finish(f,next.challenge.id,f.friend);finish(f,next.challenge.id,f.host);
+    const end=f.restart().playLinkChallenge(next.challenge.id,'state',f.friend);
+    assert.equal(end.rivalry.completedRounds,2);
+    assert.equal(end.rivalry.ownWins+end.rivalry.rivalWins+end.rivalry.draws,2);
+    const repeated=f.restart().playLinkChallenge(next.challenge.id,'state',f.friend);
+    assert.deepEqual(repeated.rivalry,end.rivalry);
+    const listed=f.api.listLinkChallenges(f.friend).challenges.find(c=>c.id===next.challenge.id);
+    assert.deepEqual(listed.rivalry,end.rivalry);
+});
+
+test('social funnel distinguishes host attempts, invited players, copy actions and rematches',()=>{
+    const f=setup(),service=createService(f.store),{challenge}=f.api.createLinkChallenge({...f.host,gameId:'decoupe'});
+    finish(f,challenge.id,f.host);finish(f,challenge.id,f.friend);
+    service.trackProductEvent('share_link_copied',f.host.userId,{challengeId:challenge.id});
+    service.trackProductEvent('share_link_copied',f.host.userId,{challengeId:challenge.id});
+    service.trackProductEvent('share_opened',f.host.userId,{challengeId:challenge.id});
+    f.api.createLinkChallenge({...f.friend,gameId:'decoupe',rematchOf:challenge.id});
+    assert.deepEqual(service.getAnalyticsKpi().kpi.socialChallenges,{
+        created:1,rematchesCreated:1,hostStarted:1,hostCompleted:1,guestStarted:1,guestCompleted:1,linksCopied:1,shareActions:1,
+    });
+});

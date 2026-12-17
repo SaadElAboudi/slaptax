@@ -36,8 +36,7 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         await expect(target.getByLabel('Lien du defi')).toBeVisible();
     }
     await session(page,'Host');await page.goto('/?tab=training&link=new&game=chroma');
-    await page.getByRole('button',{name:'Créer mon défi'}).click();
-    await page.getByRole('button',{name:'Entrer dans l’arène'}).click();
+    await page.getByRole('button',{name:'Jouer ma manche'}).click();
     await finish(page);
     const link=await page.getByLabel('Lien du defi').inputValue();
     await page.close();
@@ -66,9 +65,9 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
         await expect(hostReturn.getByRole('heading',{name:'Historique',exact:true})).toBeVisible();
         await hostReturn.screenshot({path:info.outputPath('link-history.png'),fullPage:true,animations:'disabled'});
         await hostReturn.close();
-        await guest.getByRole('link',{name:'Revanche, nouvelles couleurs'}).click();
-        await guest.getByRole('button',{name:'Créer mon défi'}).click();
-        await expect(guest.getByRole('button',{name:'Entrer dans l’arène'})).toBeVisible();
+        await guest.getByRole('link',{name:'Prendre ma revanche'}).click();
+        await guest.getByRole('button',{name:'Jouer ma manche'}).click();
+        await expect(guest.getByTestId('chroma')).toBeVisible();
         expect(guest.url()).not.toBe(link);expect(errors).toEqual([]);
         await guest.goto('/?tab=challenges');
         await guest.getByRole('tab',{name:'Relevés',exact:true}).click();
@@ -80,5 +79,5 @@ test('CHROMA link supports an offline host, three private rounds, recap and fres
 test('unavailable presence is not displayed as zero players',async({page})=>{
     await page.addInitScript(()=>{localStorage.setItem('slaptax_onboarded','1');localStorage.setItem('slaptax_lang','fr');});
     await page.route('**/api/presence',route=>route.fulfill({status:503,body:'{}'}));
-    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('link',{name:'Jouer en solo : Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
+    await page.goto('/');await expect(page.getByText(/^0 joueurs en ligne$/)).toHaveCount(0);await page.getByRole('button',{name:'Voir les autres jeux'}).click();await page.getByRole('link',{name:'Jouer en solo : Tarte ta Face',exact:true}).click();await expect(page.getByRole('button',{name:'Entrer dans l’arène'})).toBeEnabled();
 });

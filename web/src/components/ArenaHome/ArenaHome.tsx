@@ -12,6 +12,11 @@ import {GamePoster} from '../LiveGameArena/GamePoster';
 import {useGameStore,type Tab} from '../../hooks/useGameStore';
 import styles from './ArenaHome.module.css';
 
+const featuredIds=['table','onemore','decoupe'];
+const featuredGames=featuredIds.flatMap(id=>COMPETITIVE_GAMES.filter(game=>game.id===id));
+const otherGames=COMPETITIVE_GAMES.filter(game=>!featuredIds.includes(game.id));
+const homeGames=[...featuredGames,...otherGames];
+
 export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
     const {language,userId}=useGameStore();
     const fr=language==='fr';
@@ -19,6 +24,7 @@ export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
     const [incoming,setIncoming]=useState(0);
     const [revision,setRevision]=useState(0);
     const [roomCode,setRoomCode]=useState('');
+    const [showAll,setShowAll]=useState(false);
     // Presence updates do not need a full refresh of matches and invitations.
     useRealtime(userId,event=>{if(event.type==='state.changed'||event.type==='connected')setRevision(v=>v+1);});
     useEffect(()=>{
@@ -45,22 +51,24 @@ export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
         <header className={styles.intro}><span className={styles.eyebrow}>SLAP$TAX · {fr?'LES DÉFIS ENTRE AMIS':'FRIEND CHALLENGES'}</span><h1>{fr?'Tu peux faire mieux ?':'Can you do better?'}</h1><p>{fr?'Joue. Défie un ami. Prends ta revanche.':'Play. Challenge a friend. Run it back.'}</p></header>
         {(resume||incoming>0)&&<div className={styles.resume} role="status"><span>{resume?(fr?'Ta partie t’attend.':'Your match is waiting.'):`${incoming} ${fr?'défi(s) reçu(s)':'incoming challenge(s)'}`}</span><AppLink href={`/?tab=${resume||'defy'}`} onNavigate={()=>onEnter(resume||'defy')}>{fr?'Reprendre':'Resume'}<ArrowRight size={18}/></AppLink></div>}
         <section className={styles.hero} aria-label={fr?'Commencer à jouer':'Start playing'}>
-            <div className={styles.heroCopy}><span className={styles.sticker}>{fr?'COMBAT SOLO · 3 CONTRE 3':'SOLO COMBAT · 3 VS 3'}</span><h2>SLAP / ZONE</h2><p>{fr?'Bouge. Vise. Esquive. Capture le centre avec ton équipe. Toi et cinq robots, répartis en deux équipes de trois.':'Move. Aim. Dodge. Capture the center with your team. You and five bots in two teams of three.'}</p><AppLink className={styles.heroButton} href="/?tab=combat" onNavigate={()=>onEnter('combat')}><Play size={21} fill="currentColor"/>{fr?'Jouer maintenant':'Play now'}<ArrowRight size={20}/></AppLink><small>{fr?'Combat solo contre des robots. Pour défier tes amis, choisis un jeu ci-dessous.':'Solo combat against bots. To challenge friends, choose a game below.'}</small><small>{fr?'1 joueur · 5 robots · 90 s maximum':'1 player · 5 bots · up to 90 s'}</small></div>
-            <div className={styles.combatArt} aria-hidden="true"><span>3 × 3</span><Swords size={100}/><strong>{fr?<>PRENDS<br/>LA ZONE.</>:<>TAKE<br/>THE ZONE.</>}</strong></div>
+            <div className={styles.heroCopy}><span className={styles.sticker}>{fr?'CHEF COUIC · DÉFI GRATUIT':'CHEF SNIP · FREE CHALLENGE'}</span><h2>{fr?'Ton score. Son ego.':'Your score. Their ego.'}</h2><p>{fr?'Coupe la bonne portion, puis envoie ton défi. Ton ami joue les mêmes épreuves, quand il veut.':'Cut the right portion, then send your challenge. Your friend plays the same rounds, whenever they want.'}</p><a className={styles.heroButton} href="/?tab=training&link=new&game=decoupe"><Play size={21} fill="currentColor"/>{fr?'Jouer puis défier un ami':'Play and challenge a friend'}<ArrowRight size={20}/></a><small>{fr?'Sans inscription · Sans mise · Un lien à partager après ta partie':'No signup · No stakes · Share a link after your round'}</small><AppLink href="/?tab=challenges" onNavigate={()=>onEnter('challenges')}>{fr?'Mes défis et mes revanches':'My challenges and rematches'}<ArrowRight size={16}/></AppLink></div>
+            <div className={styles.heroArt} aria-hidden="true"><GamePreview gameId="decoupe" label="Chef Couic" isFr={fr}/></div>
         </section>
         <section className={styles.library} id="games" aria-labelledby="games-heading">
-            <header><h2 id="games-heading">{fr?'Six jeux. À toi de choisir.':'Six games. Take your pick.'}</h2></header>
+            <header><h2 id="games-heading">{fr?'Trois jeux pour régler vos comptes.':'Three games to settle the score.'}</h2></header>
             <div className={styles.libraryGrid}>
-                {COMPETITIVE_GAMES.map(game=><article key={game.id} data-game={game.id}>
+                {homeGames.map(game=><article key={game.id} data-game={game.id} hidden={!featuredIds.includes(game.id)&&!showAll}>
                     <div className={styles.art}><GamePreview gameId={game.id} label={fr?game.labelFr:game.labelEn} isFr={fr}/></div>
                     <div className={styles.caption}><span className={styles.tag}>{hasScoreChallenge(game.id)?(fr?'DÉFI DE SCORE':'SCORE CHALLENGE'):(fr?'DUEL EN DIRECT':'LIVE DUEL')}</span><h3>{fr?game.labelFr:game.labelEn}</h3><p>{simpleGoal(game.id,fr)||gameHook(game.id,fr)}</p><small className={styles.gameMeta}>{fr?gamePresentation[game.id as keyof typeof gamePresentation].durationFr:gamePresentation[game.id as keyof typeof gamePresentation].durationEn} · {hasScoreChallenge(game.id)?(fr?'1 joueur par essai':'1 player per attempt'):(fr?'Solo ou duel à 2':'Solo or a 2-player duel')}</small>
                     <div className={styles.actions}><AppLink href={`/?tab=training&game=${game.id}`} onNavigate={()=>play(game.id)} aria-label={`${fr?'Jouer en solo :':'Play solo:'} ${fr?game.labelFr:game.labelEn}`}><Play size={16}/>{fr?'Jouer en solo':'Play solo'}</AppLink>
                     {hasScoreChallenge(game.id)?<a href={`/?tab=training&link=new&game=${game.id}`} aria-label={`${fr?'Défi de score':'Score challenge'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Défi de score':'Score challenge'}</a>:<AppLink href={`/?tab=defy&game=${game.id}`} onNavigate={()=>live(game.id)} aria-label={`${fr?'Duel en direct':'Live duel'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Duel en direct':'Live duel'}</AppLink>}</div></div>
                 </article>)}
             </div>
+            <button type="button" className={styles.soloButton} aria-expanded={showAll} onClick={()=>setShowAll(v=>!v)}>{showAll?(fr?'Réduire la sélection':'Show fewer games'):(fr?'Voir les autres jeux':'Explore other games')}</button>
         </section>
-        <aside className={styles.tokenGuide} aria-label={fr?'À quoi servent les jetons ?':'What are tokens for?'}><strong>{fr?'Des jetons pour les duels, jamais de l’argent.':'Tokens for duels, never real money.'}</strong><p>{fr?`Le solo et les défis de score sont gratuits. Les jetons servent aux mises des duels en direct. Gagne-en en jouant ou avec le bonus quotidien. La « tax » correspond à ${tokenPolicy.feePercent} % du pot d’un duel. Aucun achat ni retrait.`:`Solo and score challenges are free. Tokens are stakes for live duels. Earn them by playing or claiming the daily bonus. The “tax” is ${tokenPolicy.feePercent}% of a duel pot. No purchases or cash-out.`}</p></aside>
+        <details className={styles.tokenGuide} aria-label={fr?'À quoi servent les jetons ?':'What are tokens for?'}><summary>{fr?'Des jetons pour les duels, jamais de l’argent.':'Tokens for duels, never real money.'}</summary><p>{fr?`Le solo et les défis de score sont gratuits. Les jetons servent aux mises des duels en direct. Gagne-en en jouant ou avec le bonus quotidien. La « tax » correspond à ${tokenPolicy.feePercent} % du pot d’un duel. Aucun achat ni retrait.`:`Solo and score challenges are free. Tokens are stakes for live duels. Earn them by playing or claiming the daily bonus. The “tax” is ${tokenPolicy.feePercent}% of a duel pot. No purchases or cash-out.`}</p></details>
         <details className={styles.moreModes}><summary>{fr?'Autres modes et résultats':'More modes and results'}</summary>
+        <AppLink className={styles.groupButton} href="/?tab=combat" onNavigate={()=>onEnter('combat')}><Swords size={18}/>{fr?'SLAP / ZONE · combat solo contre des robots':'SLAP / ZONE · solo combat against bots'}<ArrowRight size={18}/></AppLink>
         <details className={styles.trials} data-testid="home-3d-trials"><summary>{fr?'Les épreuves 3D':'3D trials'}</summary>
             <header><span className={styles.eyebrow}>{fr?'LES ÉPREUVES DE L’ARÈNE':'ARENA TRIALS'}</span><h2 id="trials-heading">{fr?'Essaie les scènes 3D.':'Try the 3D arenas.'}</h2><p>{fr?'Choisis une épreuve pour t’entraîner.':'Choose a trial to practice.'}</p></header>
             <div className={styles.trialGrid}>{(['stopgo','table'] as const).map(id=><article key={id}>
