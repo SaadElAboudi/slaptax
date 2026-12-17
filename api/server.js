@@ -8,7 +8,7 @@ const { createRealtimeHub } = require("./realtime");
 const { json,parseBody } = require("./http/io");
 const { createMonitoring, adminAuthorized } = require('./application/monitoring');
 
-const {challengePreview,renderSharePreview}=require('./http/sharePreview');
+const {challengePreview,instantPreview,renderSharePreview}=require('./http/sharePreview');
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -134,7 +134,7 @@ function createServer(options = {}) {
                 return;
             }
             const preview=['/','/index.html'].includes(url.pathname)&&['GET','HEAD'].includes(req.method)&&url.searchParams.has('link')
-                ?challengePreview(store.read(),url.searchParams.get('link'),options.publicSiteUrl||process.env.PUBLIC_SITE_URL||process.env.RENDER_EXTERNAL_URL||'https://slaptax-r9na.onrender.com',url.searchParams.get('lang')||'fr'):null;
+                ?challengePreview(store.read(),url.searchParams.get('link'),options.publicSiteUrl||process.env.PUBLIC_SITE_URL||process.env.RENDER_EXTERNAL_URL||'https://slaptax-r9na.onrender.com',url.searchParams.get('lang')||'fr'):['GET','HEAD'].includes(req.method)?instantPreview(url.pathname,url.searchParams,options.publicSiteUrl||process.env.PUBLIC_SITE_URL||process.env.RENDER_EXTERNAL_URL||'https://slaptax-r9na.onrender.com'):null;
             if (serveWebApp(req, res, options.webDistPath || WEB_DIST_PATH,preview)) return;
             json(res, 404, { error: "Web build not found. Run npm run build." });
         } catch (err) {

@@ -1,0 +1,20 @@
+{
+  "id": "spot",
+  "version": 1,
+  "name": "SPOT",
+  "rounds": 5,
+  "maxTimeMs": 5000,
+  "sizes": [
+    4,
+    4,
+    5,
+    5,
+    6
+  ],
+  "rulesFr": "Trouve l’intrus. Une tentative par manche. Cinq manches. Bonne réponse : 700 points et jusqu’à 300 points de rapidité.",
+  "modes": [
+    "practice",
+    "link-challenge"
+  ],
+  "competitive": false
+}

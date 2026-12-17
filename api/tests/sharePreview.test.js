@@ -22,3 +22,14 @@ test('public challenge page renders social tags without creating a session and H
  const head=await fetch(base+'/?link=preview-id',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
  }finally{await new Promise(resolve=>server.close(resolve));await store.close();fs.rmSync(directory,{recursive:true,force:true});}
 });
+
+test('instant game previews preserve only valid versioned scenarios and declared scores',()=>{
+ const {instantPreview}=require('../http/sharePreview');
+ for(const game of ['spot','track','flash']){
+  const preview=instantPreview('/'+game,new URLSearchParams('seed=0&score=4200&v=1&token=private'),'https://example.com');
+  assert.match(preview.title,/Un ami annonce 4200/);assert.match(preview.url,/seed=0/);assert.ok(!preview.url.includes('private'));
+ }
+ assert.equal(instantPreview('/track',new URLSearchParams('v=99'),'https://example.com'),null);
+ const invalid=instantPreview('/flash',new URLSearchParams('seed=bad&score=5000'),'https://example.com');assert.ok(!invalid.title.includes('5000'));assert.equal(invalid.url,'https://example.com/flash');
+ assert.equal(instantPreview('/admin',new URLSearchParams(),'https://example.com'),null);
+});

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "spot",
+    "version": 1,
+    "name": "SPOT",
+    "hook": "Trouve l’intrus.",
+    "description": "Cinq grilles. Cinq secondes par grille. Une seule tentative.",
+    "skill": "Observation",
+    "rounds": 5,
+    "answerMs": 5000,
+    "ranked": false
+  },
+  {
+    "id": "track",
+    "version": 1,
+    "name": "TRACK",
+    "hook": "Ne la perds pas des yeux.",
+    "description": "Repère la bille verte. Suis-la quand les billes se mélangent. Retrouve-la.",
+    "skill": "Concentration",
+    "rounds": 5,
+    "answerMs": 5000,
+    "ranked": false
+  },
+  {
+    "id": "flash",
+    "version": 1,
+    "name": "FLASH",
+    "hook": "Retrouve la séquence.",
+    "description": "Mémorise les cases qui brillent. Reproduis la séquence dans le bon ordre.",
+    "skill": "Mémoire",
+    "rounds": 5,
+    "answerMs": 8000,
+    "ranked": false
+  }
+]
