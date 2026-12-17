@@ -14,6 +14,6 @@ export default defineConfig({...base,
   'mobile-catalog.spec.ts','mobile-readiness.spec.ts','phase2.spec.ts',
   'realtime-recovery.spec.ts','robot-practice.spec.ts','selection.spec.ts',
   'snack-teams.spec.ts','survival.spec.ts','table.spec.ts','tokens.spec.ts',
-  'tower-combo.spec.ts',
+  'tower-combo.spec.ts','social-entry.spec.ts',
  ],
 });

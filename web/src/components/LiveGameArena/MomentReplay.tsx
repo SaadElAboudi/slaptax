@@ -14,7 +14,7 @@ import {paintDrawing} from '../../gameplay/drawing';
 import {gardeLabel} from './Garde';
 import { CHESS_PATHS } from '../../gameplay/chessPieces';
 
-interface Props { moment: PartyMoment; userId: string; playerName: string; rivalName: string; isFr: boolean }
+interface Props { moment: PartyMoment; userId: string; playerName: string; rivalName: string; isFr: boolean; challengeLink?: string }
 
 function renderMoment(canvas: HTMLCanvasElement, moment: PartyMoment, state: PartyState | undefined, names: string[], isFr: boolean) {
     const ctx = canvas.getContext('2d');
@@ -132,7 +132,7 @@ function renderMoment(canvas: HTMLCanvasElement, moment: PartyMoment, state: Par
     ctx.fillStyle = accent; ctx.fillRect(42, 850, 636, 4);
 }
 
-export function MomentReplay({ moment, userId, playerName, rivalName, isFr }: Props) {
+export function MomentReplay({ moment, userId, playerName, rivalName, isFr, challengeLink }: Props) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const [frame, setFrame] = useState(Math.max(0, moment.replay.length - 1));
     const [playing, setPlaying] = useState(false);
@@ -180,7 +180,7 @@ export function MomentReplay({ moment, userId, playerName, rivalName, isFr }: Pr
         if (!blob) { setMessage(isFr ? 'Export indisponible.' : 'Export unavailable.'); return; }
         const file = new File([blob], 'slaptax-moment.png', { type: 'image/png' });
         try {
-            if (share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'SLAP$TAX',text:chaosRecap(moment,userId,isFr)||gameLabel(moment.gameId,isFr) });
+            if (share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'SLAP$TAX',text:[chaosRecap(moment,userId,isFr)||gameLabel(moment.gameId,isFr),challengeLink].filter(Boolean).join(' · ') });
             else download(blob, 'png');
         } catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) setMessage(isFr ? 'Partage indisponible.' : 'Sharing unavailable.'); }
     }

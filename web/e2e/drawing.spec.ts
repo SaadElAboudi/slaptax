@@ -48,9 +48,8 @@ for(const game of ['trace','decoupe'] as const) {
     test(`${game} link challenge runs host and visitor on identical server targets and survives reload`,async({page,request,browser},info)=>{
         test.skip(!selection.some(g=>g.id===game),'Archived game: not offered in the current catalogue');test.setTimeout(120000);if(game==='decoupe'&&info.project.name.includes('mobile'))await page.setViewportSize({width:320,height:650});const host=await player(request,'DrawHost'),friend=await player(request,'DrawFriend');
         await identify(page,host);await page.goto(`/?tab=training&link=new&game=${game}`);
-        await page.getByRole('button',{name:'Create challenge'}).click();
+        await page.getByRole('button',{name:'Play my round'}).click();
         await expect(page).toHaveURL(/link=[0-9a-f-]+/);
-        await page.getByRole('button',{name:'Enter the arena'}).click();
         if(game==='decoupe'){await expect(page.locator('[data-game-session=decoupe]')).toBeVisible();await expect(page.getByTestId('drawing-canvas')).toBeVisible();}
         await complete(page,game==='decoupe',info.project.name.includes('mobile'));
         await expect(page.getByText('CHALLENGE READY',{exact:true})).toBeVisible();

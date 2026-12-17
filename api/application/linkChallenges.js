@@ -87,6 +87,7 @@ function createLinkChallenges(store, clock = Date.now) {
                 return {...metadata(c,db),createdAt:c.createdAt,isHost:c.hostId===body.userId,
                     expired:c.expiresAt<=now,status:own?.phase==='done'?'done':own?'playing':'draft',
                     participantCount:Object.keys(c.attempts).length,finishedCount:finished.length,
+                    rivalry:visible?rivalry(c,db,body.userId):null,
                     standings:visible?finished.map(([id,g])=>({userId:id,name:db.users.find(u=>u.id===id)?.playerName||'Player',
                         score:g.scores[id],rank:finished.findIndex(([p,game])=>game.scores[p]===g.scores[id])+1,isSelf:id===body.userId,isHost:id===c.hostId})):[]};
             }).sort((a,b)=>b.createdAt-a.createdAt);

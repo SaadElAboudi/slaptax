@@ -77,6 +77,7 @@ export interface LinkHistoryEntry {
 export interface OwnedLinkChallenge {
     id:string;gameId:string;hostName:string;createdAt:number;expiresAt:number;published:boolean;
     isHost:boolean;expired:boolean;status:'draft'|'playing'|'done';participantCount:number;finishedCount:number;
+    rivalry?:{round:number;rivalId:string;rivalName:string;ownWins:number;rivalWins:number;draws:number;canRematch:boolean;waitingForRival:boolean}|null;
     standings:{userId:string;name:string;score:number;rank:number;isSelf:boolean;isHost:boolean}[];
 }
 export interface MyChallengesResponse {challenges:OwnedLinkChallenge[];history:LinkHistoryEntry[]}
@@ -460,6 +461,7 @@ export interface LeaderboardResponse {
 }
 
 export interface AnalyticsKpi {
+    socialChallenges?:{created:number;rematchesCreated:number;hostStarted:number;hostCompleted:number;guestStarted:number;guestCompleted:number;linksCopied:number;shareActions:number};
     totalPlayedDuels: number;
     rematchRate: number;
     duelsPerActiveUser: number;
@@ -486,7 +488,8 @@ export type ProductEventType =
     | 'invite_link_copied'
     | 'result_shared'
     | 'share_card_created'
-    | 'share_link_copied';
+    | 'share_link_copied'
+    | 'share_opened';
 
 // ─── Client ───────────────────────────────────────────────────────────────────
 

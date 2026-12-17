@@ -2441,6 +2441,7 @@ function createService(store,options={}) {
                 "result_shared",
                 "share_card_created",
                 "share_link_copied",
+                "share_opened",
             ]);
             const normalizedType = String(type || "").trim();
             if (!allowed.has(normalizedType)) return { error: "Unsupported event type", code: 400 };
@@ -2635,9 +2636,21 @@ function createService(store,options={}) {
                     ? Math.round((replayedAfterLoss24h.size / lostThen24h.size) * 100)
                     : 0;
 
+            // Counts cover the retained product-event window, not lifetime totals.
+            const socialEvents=events.filter(e=>e.properties?.challengeId);
+            const unique=(type,predicate=()=>true)=>new Set(socialEvents.filter(e=>e.type===type&&predicate(e)).map(e=>`${e.properties.challengeId}:${e.userId}`)).size;
+            const socialChallenges={
+                created:unique('link_created'),rematchesCreated:unique('link_rematch_created'),
+                hostStarted:unique('link_attempt_started',e=>e.properties.isHost===true),
+                hostCompleted:unique('link_attempt_completed',e=>e.properties.isHost===true),
+                guestStarted:unique('link_attempt_started',e=>e.properties.isHost===false),
+                guestCompleted:unique('link_attempt_completed',e=>e.properties.isHost===false),
+                linksCopied:unique('share_link_copied'),shareActions:unique('share_opened'),
+            };
             return {
                 ok: true,
                 kpi: {
+                    socialChallenges,
                     totalPlayedDuels: playedDuels.length,
                     rematchRate,
                     duelsPerActiveUser,
