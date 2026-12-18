@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createParty,beginParty,actParty,tickParty,publicParty,pauseParty}=require('../games/partyGames');
-function game(players=['a']){const g=createParty('table',players);beginParty(g,1000);return g;}
+function game(players=['a']){const g=createParty('table',players,min=>min);beginParty(g,1000);return g;}
 const dash=(g,id='a',now=1000,extra={})=>actParty(g,id,{action:'dash',turn:g.turn,dx:0,dy:-1,power:.8,...extra},now);
 test('table solo declares three bots; a duel only contains its two real players',()=>{
  const solo=game();assert.equal(solo.table.bodies.length,4);assert.equal(solo.table.bodies.filter(p=>p.bot).length,3);
@@ -46,4 +46,9 @@ test('tablecloth warning and pull schedule freeze across a disconnect',()=>{
 test('tablecloth affects ready bots and humans equally instead of being overwritten by bot dashes',()=>{
  const a=game(),b=game();for(const g of [a,b]){g.table.tickAt=7000-1000/60;for(const p of g.table.bodies)p.readyAt=7000;}b.table.pulls=1;
  tickParty(a,7000);tickParty(b,7000);for(let i=0;i<4;i++){assert.ok(Math.abs(a.table.bodies[i].x-b.table.bodies[i].x-6)<.001);assert.ok(Math.abs(a.table.bodies[i].vx-b.table.bodies[i].vx-5.52)<.001);}
+});
+
+test('table starting distances vary while human duels keep symmetric horizontal pull exposure',()=>{
+ const starts=new Set();for(let variant=0;variant<9;variant++){const g=createParty('table',['a','b'],min=>min);g.variant=variant;beginParty(g,1000);const [a,b]=g.table.bodies;assert.equal(a.x,300);assert.equal(b.x,300);assert.ok(Math.abs((a.y-300)+(b.y-300))<1e-8);starts.add(a.y);}
+ assert.equal(starts.size,5);
 });

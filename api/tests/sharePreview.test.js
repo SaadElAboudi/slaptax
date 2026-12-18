@@ -33,3 +33,7 @@ test('instant game previews preserve only valid versioned scenarios and declared
  const invalid=instantPreview('/flash',new URLSearchParams('seed=bad&score=5000'),'https://example.com');assert.ok(!invalid.title.includes('5000'));assert.equal(invalid.url,'https://example.com/flash');
  assert.equal(instantPreview('/admin',new URLSearchParams(),'https://example.com'),null);
 });
+
+test('version-two instant share previews retain their generation version',()=>{
+ const {instantPreview}=require('../http/sharePreview');for(const game of ['spot','track','flash']){const preview=instantPreview('/'+game,new URLSearchParams('seed=42&v=2&score=4200'),'https://example.com');assert.ok(preview);assert.equal(new URL(preview.url).searchParams.get('v'),'2');}
+});

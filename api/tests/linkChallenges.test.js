@@ -163,11 +163,11 @@ test('renaming an anonymous player preserves wallet, histories and challenge own
 test('tower challenges calculate server scores, hide the rival, persist the tower and keep wallets unchanged',()=>{
  const f=setup(),before=f.store.read().users.map(u=>u.wallet),{challenge}=f.api.createLinkChallenge({...f.host,gameId:'onemore'});
  assert.equal(f.api.playLinkChallenge(challenge.id,'start',f.friend).code,409);
- let host=f.api.playLinkChallenge(challenge.id,'start',f.host);assert.equal(host.party.phase,'stack');assert.equal(host.result,undefined);
+ let host=f.api.playLinkChallenge(challenge.id,'start',f.host);const sharedSpeed=host.party.runs[f.host.userId].motion.speed;assert.equal(host.party.phase,'stack');assert.equal(host.result,undefined);
  // First moving block reaches the starting layer at this server timestamp.
  f.advance(344);host=f.api.playLinkChallenge(challenge.id,'action',{...f.host,action:'drop',turn:host.party.turn,score:999999});assert.equal(host.party.runs[f.host.userId].level,1);
  host=f.api.playLinkChallenge(challenge.id,'action',{...f.host,action:'bank',turn:host.party.turn});assert.equal(host.result.ownScore,1);assert.equal(host.result.ownRun.bank,1);assert.equal(f.api.getLinkChallenge(challenge.id).challenge.published,true);
- const guest=f.api.playLinkChallenge(challenge.id,'start',f.friend);assert.equal(guest.result,undefined);assert.equal(JSON.stringify(guest).includes('hostRun'),false);
+ const guest=f.api.playLinkChallenge(challenge.id,'start',f.friend);assert.equal(guest.party.runs[f.friend.userId].motion.speed,sharedSpeed);assert.equal(guest.result,undefined);assert.equal(JSON.stringify(guest).includes('hostRun'),false);
  f.advance(31000);const end=f.restart().playLinkChallenge(challenge.id,'state',f.friend);assert.equal(end.party.phase,'done');assert.equal(end.result.ownScore,0);assert.equal(end.result.hostScore,1);assert.equal(end.result.hostRun.layers.length,2);assert.deepEqual(f.store.read().users.map(u=>u.wallet),before);
  assert.equal(f.api.playLinkChallenge(challenge.id,'action',{...f.friend,action:'bank',turn:1,score:999}).code,409);
  const list=f.api.listLinkChallenges(f.host);assert.equal(list.challenges[0].standings[0].score,1);assert.ok(list.history.every(h=>h.completedAt<=131344));
@@ -215,4 +215,9 @@ test('social funnel distinguishes host attempts, invited players, copy actions a
     assert.deepEqual(service.getAnalyticsKpi().kpi.socialChallenges,{
         created:1,rematchesCreated:1,hostStarted:1,hostCompleted:1,guestStarted:1,guestCompleted:1,linksCopied:1,shareActions:1,
     });
+});
+
+test('legacy tower links keep the original speed after a server restart',()=>{
+ const f=setup(),{challenge}=f.api.createLinkChallenge({...f.host,gameId:'onemore'}),db=f.store.read();delete db.linkChallenges.find(c=>c.id===challenge.id).stackSpeed;f.store.write(db);
+ const restarted=f.restart(),host=restarted.playLinkChallenge(challenge.id,'start',f.host);assert.equal(host.party.runs[f.host.userId].motion.speed,.65);f.advance(31000);restarted.playLinkChallenge(challenge.id,'state',f.host);const friend=f.restart().playLinkChallenge(challenge.id,'start',f.friend);assert.equal(friend.party.runs[f.friend.userId].motion.speed,.65);
 });

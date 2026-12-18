@@ -14,7 +14,7 @@ function event(s,kind,p,now,extra={}){s.events.push({kind,id:p.id,x:p.x,y:p.y,at
 function beginSnack(g,now){
  g.phase='brawl';g.deadline=now+(g.id==='chicken'?chickenRules.durationMs:DURATION);
  const ids=g.players.length===1?[...g.players,'snack-bot']:g.players;
- g.snack={startedAt:now,tickAt:now,winnerId:null,winnerTeam:null,teamMode:ids.length===4,events:[],zones:[],walls:WALLS,box:{x:450,y:300,carrier:null,availableAt:now},
+ g.snack={startedAt:now,tickAt:now,winnerId:null,winnerTeam:null,teamMode:ids.length===4,events:[],zones:[],walls:WALLS,box:{x:450,y:g.id==='snack'?[300,240,360][(g.variant||0)%3]:300,carrier:null,availableAt:now},
  bodies:ids.map((id,slot)=>({id,slot,team:slot%2,throws:0,passes:0,interceptions:0,assists:0,character:'flan',chosen:false,locked:false,skillAt:now,skillResolveAt:0,guardUntil:0,guardX:1,guardY:0,slowed:false,botSkillDecisionAt:now+1500,botReactAt:0,botSeenSwing:0,botWaypoint:null,botLastPlanAt:0,bot:!g.players.includes(id),x:slot%2?820:80,y:slot>=2?360:300,dx:0,dy:0,ax:slot%2?-1:1,ay:0,kx:0,ky:0,hp:4,kos:0,captures:0,inputAt:now,attackAt:0,resolveAt:0,dashAt:0,dashUntil:0,respawnAt:0,shieldUntil:now+1000,swings:0}))};
  for(const p of g.snack.bodies)initializeCombat(p,now);
  if(g.id==='chicken')beginChicken(g.snack,now);

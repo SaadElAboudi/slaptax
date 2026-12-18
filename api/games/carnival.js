@@ -1,17 +1,17 @@
 const REFINEMENT=require('../../shared/party-refinement.json').balloon;
 // Two short server-owned party games. No client scores, clocks or balloon limits.
 const STEP=50,DURATION=22000;
-const position=(slot,elapsed)=>.5+.34*Math.sin(elapsed/700+slot*2.1);
+const position=(slot,elapsed,variant=0)=>.5+.34*Math.sin(elapsed/(700+variant*15)+slot*2.1+variant*.35);
 function piePosition(p,time,startedAt){
  for(let i=(p.moves?.length||0)-1;i>=0;i--){const move=p.moves[i];if(move.at<=time){const distance=move.to-move.from,budget=(time-move.at)*.0009;return Math.abs(distance)<=budget?move.to:move.from+Math.sign(distance)*budget;}}
- return position(p.slot,time-startedAt);
+ return position(p.slot,time-startedAt,p.variant);
 }
 function newBalloon(g,p,now){p.volume=0;p.inflating=false;p.inputAt=now;p.limit=REFINEMENT.burstAt;p.serial++;}
 function beginCarnival(g,now){
  g.phase='brawl';g.deadline=now+DURATION;
  const ids=g.players.length===1?[...g.players,'carnival-bot']:g.players;
  g.carnival={startedAt:now,tickAt:now,shots:[],events:[],serial:0,sabotages:[],bodies:ids.map((id,slot)=>{
-  const p={id,slot,bot:!g.players.includes(id),score:0,hits:0,combo:0,misses:0,dodges:0,revenge:false,shield:false,blocks:0,targetBanks:0,ventUntil:0,ventReady:now,volume:0,serial:0,limit:0,inflating:false,inputAt:now,readyAt:now,duckAt:0,duckUntil:0,duckReady:now,pokeReady:now,thinkAt:now+650,creamUntil:0,x:position(slot,0),targetX:position(slot,0),manual:false,moves:[]};newBalloon(g,p,now);return p;
+  const p={id,slot,variant:g.variant||0,bot:!g.players.includes(id),score:0,hits:0,combo:0,misses:0,dodges:0,revenge:false,shield:false,blocks:0,targetBanks:0,ventUntil:0,ventReady:now,volume:0,serial:0,limit:0,inflating:false,inputAt:now,readyAt:now,duckAt:0,duckUntil:0,duckReady:now,pokeReady:now,thinkAt:now+650,creamUntil:0,x:position(slot,0,g.variant),targetX:position(slot,0,g.variant),manual:false,moves:[]};newBalloon(g,p,now);return p;
  })};
 }
 function event(g,kind,p,now,value=0){g.carnival.events.push({kind,id:p.id,at:now,value,serial:++g.carnival.serial});g.carnival.events=g.carnival.events.slice(-8);}
@@ -58,7 +58,7 @@ function tickCarnival(g,now,conclude){
     p.thinkAt=time+200;
     if(g.id==='pie'){
      const target=c.bodies.find(q=>q.id!==p.id);
-     execute(g,p,{action:'throw',aim:Math.max(0,Math.min(1,(target.manual?target.x:position(target.slot,time+350-c.startedAt))+.19*Math.sin(time/930)))},time);
+     execute(g,p,{action:'throw',aim:Math.max(0,Math.min(1,(target.manual?target.x:piePosition(target,time+350,c.startedAt))+.19*Math.sin(time/930)))},time);
      if(c.shots.some(s=>s.target===p.id&&s.landsAt-time<250)&&Math.sin(time/1700)>.1)execute(g,p,{action:'duck'},time);
     }else{
 

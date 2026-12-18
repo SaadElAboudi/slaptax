@@ -5,6 +5,8 @@ function beginTable(g,now){
  const explicitBots=(g.botIds||[]).filter(id=>g.players.includes(id));
  const bots=g.players.length===1?['table-bot-1','table-bot-2','table-bot-3']:[];
  const ids=[...g.players,...bots],starts=ids.length===2?[[300,410],[300,190]]:[[300,420],[300,180],[180,300],[420,300]];
+ const spacing=1+((g.variant||0)%5)*.07;
+ for(const point of starts){point[0]=300+(point[0]-300)*spacing;point[1]=300+(point[1]-300)*spacing;}
  g.phase='brawl';g.deadline=now+DURATION;
  g.table={startedAt:now,tickAt:now,bound:40,winnerId:null,hits:0,lastHit:null,pulls:0,
   bodies:ids.map((id,i)=>({id,bot:bots.includes(id)||explicitBots.includes(id),x:starts[i][0],y:starts[i][1],vx:0,vy:0,radius:RADIUS,out:false,outAt:null,readyAt:now+(i?800+i*200:0),kos:0,lastTouchedBy:null,lastTouchAt:0}))};

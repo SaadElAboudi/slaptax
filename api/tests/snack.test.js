@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createParty,beginParty,actParty,tickParty,publicParty,pauseParty}=require('../games/partyGames');
 const {normalizePractice}=require('../domain/soloProgression');
-function game(players=['a','b']){const g=createParty('snack',players);beginParty(g,1000);return g;}
+function game(players=['a','b']){const g=createParty('snack',players,min=>min);beginParty(g,1000);return g;}
 function action(g,id,name,now=1000,data={}){return actParty(g,id,{turn:g.turn,action:name,...data},now);}
 function input(g,id,dx,dy,now=1000,ax=1,ay=0){return action(g,id,'input',now,{dx,dy,ax,ay});}
 function at(g,p,x,y){Object.assign(g.snack.bodies[p],{x,y,shieldUntil:0});}
