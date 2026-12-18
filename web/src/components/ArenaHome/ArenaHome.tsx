@@ -1,3 +1,4 @@
+import {instantGames} from '../../gameplay/instantGames';
 import {GamePreview} from '../GamePreview/GamePreview';
 import {AppLink} from '../AppLink/AppLink';
 import gamePresentation from '../../../../shared/game-presentation.json';
@@ -24,7 +25,6 @@ export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
     const [incoming,setIncoming]=useState(0);
     const [revision,setRevision]=useState(0);
     const [roomCode,setRoomCode]=useState('');
-    const [showAll,setShowAll]=useState(false);
     // Presence updates do not need a full refresh of matches and invitations.
     useRealtime(userId,event=>{if(event.type==='state.changed'||event.type==='connected')setRevision(v=>v+1);});
     useEffect(()=>{
@@ -47,6 +47,12 @@ export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
         if(!/^[A-F0-9]{6}$/.test(roomCode))return;
         const url=new URL(location.href);url.searchParams.set('room',roomCode);url.searchParams.delete('mode');window.history.replaceState({},'',url);onEnter('team');
     }
+    function renderArenaCard(game:typeof homeGames[number]){return <article key={game.id} data-game={game.id}>
+                    <div className={styles.art}><GamePreview gameId={game.id} label={fr?game.labelFr:game.labelEn} isFr={fr}/></div>
+                    <div className={styles.caption}><span className={styles.tag}>{hasScoreChallenge(game.id)?(fr?'DÉFI DE SCORE':'SCORE CHALLENGE'):(fr?'DUEL EN DIRECT':'LIVE DUEL')}</span><h3>{fr?game.labelFr:game.labelEn}</h3><p>{simpleGoal(game.id,fr)||gameHook(game.id,fr)}</p><small className={styles.gameMeta}>{fr?gamePresentation[game.id as keyof typeof gamePresentation].durationFr:gamePresentation[game.id as keyof typeof gamePresentation].durationEn} · {hasScoreChallenge(game.id)?(fr?'1 joueur par essai':'1 player per attempt'):(fr?'Solo ou duel à 2':'Solo or a 2-player duel')}</small>
+                    <div className={styles.actions}><AppLink href={`/?tab=training&game=${game.id}`} onNavigate={()=>play(game.id)} aria-label={`${fr?'Jouer en solo :':'Play solo:'} ${fr?game.labelFr:game.labelEn}`}><Play size={16}/>{fr?'Jouer en solo':'Play solo'}</AppLink>
+                    {hasScoreChallenge(game.id)?<a href={`/?tab=training&link=new&game=${game.id}`} aria-label={`${fr?'Défi de score':'Score challenge'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Défi de score':'Score challenge'}</a>:<AppLink href={`/?tab=defy&game=${game.id}`} onNavigate={()=>live(game.id)} aria-label={`${fr?'Duel en direct':'Live duel'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Duel en direct':'Live duel'}</AppLink>}</div></div>
+                </article>;}
     return <section className={styles.home} data-testid="club-home">
         <header className={styles.intro}><span className={styles.eyebrow}>SLAP$TAX · {fr?'LES DÉFIS ENTRE AMIS':'FRIEND CHALLENGES'}</span><h1>{fr?'Tu peux faire mieux ?':'Can you do better?'}</h1><p>{fr?'Joue. Défie un ami. Prends ta revanche.':'Play. Challenge a friend. Run it back.'}</p></header>
         {(resume||incoming>0)&&<div className={styles.resume} role="status"><span>{resume?(fr?'Ta partie t’attend.':'Your match is waiting.'):`${incoming} ${fr?'défi(s) reçu(s)':'incoming challenge(s)'}`}</span><AppLink href={`/?tab=${resume||'defy'}`} onNavigate={()=>onEnter(resume||'defy')}>{fr?'Reprendre':'Resume'}<ArrowRight size={18}/></AppLink></div>}
@@ -54,18 +60,16 @@ export function ArenaHome({onEnter}:{onEnter:(tab:Tab)=>void}) {
             <div className={styles.heroCopy}><span className={styles.sticker}>{fr?'CHEF COUIC · DÉFI GRATUIT':'CHEF SNIP · FREE CHALLENGE'}</span><h2>{fr?'Ton score. Son ego.':'Your score. Their ego.'}</h2><p>{fr?'Coupe la bonne portion, puis envoie ton défi. Ton ami joue les mêmes épreuves, quand il veut.':'Cut the right portion, then send your challenge. Your friend plays the same rounds, whenever they want.'}</p><a className={styles.heroButton} href="/?tab=training&link=new&game=decoupe"><Play size={21} fill="currentColor"/>{fr?'Jouer puis défier un ami':'Play and challenge a friend'}<ArrowRight size={20}/></a><small>{fr?'Sans inscription · Sans mise · Un lien à partager après ta partie':'No signup · No stakes · Share a link after your round'}</small><AppLink href="/?tab=challenges" onNavigate={()=>onEnter('challenges')}>{fr?'Mes défis et mes revanches':'My challenges and rematches'}<ArrowRight size={16}/></AppLink></div>
             <div className={styles.heroArt} aria-hidden="true"><GamePreview gameId="decoupe" label="Chef Couic" isFr={fr}/></div>
         </section>
-        <a href="/play" style={{display:"block",padding:16,borderRadius:16,background:"#c6ff5e",color:"#160e28",fontWeight:800,textDecoration:"none"}}>SPOT · TRACK · FLASH → Jouer sans compte</a>
         <section className={styles.library} id="games" aria-labelledby="games-heading">
-            <header><h2 id="games-heading">{fr?'Trois jeux pour régler vos comptes.':'Three games to settle the score.'}</h2></header>
+            <header><h2 id="games-heading">{fr?'Tous les jeux pour régler vos comptes.':'All games to settle the score.'}</h2></header>
             <div className={styles.libraryGrid}>
-                {homeGames.map(game=><article key={game.id} data-game={game.id} hidden={!featuredIds.includes(game.id)&&!showAll}>
-                    <div className={styles.art}><GamePreview gameId={game.id} label={fr?game.labelFr:game.labelEn} isFr={fr}/></div>
-                    <div className={styles.caption}><span className={styles.tag}>{hasScoreChallenge(game.id)?(fr?'DÉFI DE SCORE':'SCORE CHALLENGE'):(fr?'DUEL EN DIRECT':'LIVE DUEL')}</span><h3>{fr?game.labelFr:game.labelEn}</h3><p>{simpleGoal(game.id,fr)||gameHook(game.id,fr)}</p><small className={styles.gameMeta}>{fr?gamePresentation[game.id as keyof typeof gamePresentation].durationFr:gamePresentation[game.id as keyof typeof gamePresentation].durationEn} · {hasScoreChallenge(game.id)?(fr?'1 joueur par essai':'1 player per attempt'):(fr?'Solo ou duel à 2':'Solo or a 2-player duel')}</small>
-                    <div className={styles.actions}><AppLink href={`/?tab=training&game=${game.id}`} onNavigate={()=>play(game.id)} aria-label={`${fr?'Jouer en solo :':'Play solo:'} ${fr?game.labelFr:game.labelEn}`}><Play size={16}/>{fr?'Jouer en solo':'Play solo'}</AppLink>
-                    {hasScoreChallenge(game.id)?<a href={`/?tab=training&link=new&game=${game.id}`} aria-label={`${fr?'Défi de score':'Score challenge'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Défi de score':'Score challenge'}</a>:<AppLink href={`/?tab=defy&game=${game.id}`} onNavigate={()=>live(game.id)} aria-label={`${fr?'Duel en direct':'Live duel'} : ${fr?game.labelFr:game.labelEn}`}><Swords size={16}/>{fr?'Duel en direct':'Live duel'}</AppLink>}</div></div>
+                {featuredGames.map(renderArenaCard)}
+                {instantGames.map(game=><article key={game.id} data-game={game.id}>
+                    <div className={styles.art}><GamePreview gameId={game.id} label={game.name} isFr={fr}/></div>
+                    <div className={styles.caption}><span className={styles.tag}>{fr?'DÉFI DE SCORE':'SCORE CHALLENGE'} · {fr?'NOUVEAU':'NEW'}</span><h3>{game.name}</h3><p>{fr?game.hook:({spot:'Find the odd one out.',track:'Keep your eye on the ball.',flash:'Repeat the sequence.'}[game.id as 'spot'|'track'|'flash'])}</p><small className={styles.gameMeta}>{fr?'5 manches · Solo ou défi entre amis':'5 rounds · Solo or friend challenge'}</small><div className={styles.actions}><a href={`/${game.id}`} aria-label={`${fr?'Jouer en solo :':'Play solo:'} ${game.name}`}><Play size={16}/>{fr?'Jouer en solo':'Play solo'}</a><a href={`/${game.id}`} aria-label={`${fr?'Défi de score':'Score challenge'} : ${game.name}`}><Swords size={16}/>{fr?'Défi de score':'Score challenge'}</a></div></div>
                 </article>)}
+                {otherGames.map(renderArenaCard)}
             </div>
-            <button type="button" className={styles.soloButton} aria-expanded={showAll} onClick={()=>setShowAll(v=>!v)}>{showAll?(fr?'Réduire la sélection':'Show fewer games'):(fr?'Voir les autres jeux':'Explore other games')}</button>
         </section>
         <details className={styles.tokenGuide} aria-label={fr?'À quoi servent les jetons ?':'What are tokens for?'}><summary>{fr?'Des jetons pour les duels, jamais de l’argent.':'Tokens for duels, never real money.'}</summary><p>{fr?`Le solo et les défis de score sont gratuits. Les jetons servent aux mises des duels en direct. Gagne-en en jouant ou avec le bonus quotidien. La « tax » correspond à ${tokenPolicy.feePercent} % du pot d’un duel. Aucun achat ni retrait.`:`Solo and score challenges are free. Tokens are stakes for live duels. Earn them by playing or claiming the daily bonus. The “tax” is ${tokenPolicy.feePercent}% of a duel pot. No purchases or cash-out.`}</p></details>
         <details className={styles.moreModes}><summary>{fr?'Autres modes et résultats':'More modes and results'}</summary>

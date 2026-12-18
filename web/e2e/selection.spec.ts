@@ -5,9 +5,9 @@ for(const language of ['fr','en'] as const)test(`selected catalogue has the full
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.addInitScript(lang=>{localStorage.setItem('slaptax_lang',lang);localStorage.setItem('slaptax_training_game','mat');localStorage.setItem('slaptax_duel_game','falsestart');},language);
  await page.goto('/');const panel=page.locator('#games');
- await page.getByRole('button',{name:language==='fr'?'Voir les autres jeux':'Explore other games',exact:true}).click();
+
  for(const game of selection)await expect(panel.getByRole('heading',{level:3,name:language==='fr'?game.labelFr:game.labelEn,exact:true})).toBeVisible();
- await expect(panel.locator('article')).toHaveCount(selection.length);
+ await expect(panel.locator('article')).toHaveCount(selection.length+3);
  for(const game of selection){const label=language==='fr'?game.labelFr:game.labelEn;await expect(panel.getByRole('link',{name:`${language==='fr'?'Jouer en solo :':'Play solo:'} ${label}`,exact:true})).toBeVisible();await expect(panel.locator(`article[data-game="${game.id}"] [data-game="${game.id}"]`)).toBeVisible();}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath(`selection-${language}.png`),fullPage:true});

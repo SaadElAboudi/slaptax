@@ -1,3 +1,0 @@
-import {instantGames} from '../../gameplay/instantGames';
-import './instant.css';
-export default function InstantHub(){return <main className="instant instant-hub"><header><a href="/">SLAP$TAX</a><span>LES DÉFIS ENTRE AMIS</span></header><section><p className="instant-kicker">UN DOIGT. CINQ MANCHES.</p><h1>Tu peux faire mieux ?</h1><p>Joue sans compte. Envoie ton score. Prends ta revanche.</p>{instantGames.map(game=><article key={game.id}><p className="instant-kicker">{game.skill}</p><h2>{game.name}</h2><p>{game.hook}</p><a href={`/${game.id}`}>Jouer à {game.name} →</a></article>)}<p className="instant-small">Défis amicaux, sans classement officiel.</p></section></main>;}

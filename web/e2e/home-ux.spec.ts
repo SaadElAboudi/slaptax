@@ -8,11 +8,11 @@ test.beforeEach(async({page},info)=>{
  await page.goto('/');
 });
 
-test('home highlights three games and offers an immediate friend challenge',async({page},info)=>{
+test('home unifies all nine games and offers an immediate friend challenge',async({page},info)=>{
  const games=page.locator('#games');
- await expect(games.locator('article')).toHaveCount(6);
- await expect(games.locator('article:visible')).toHaveCount(3);
- await expect(games.getByRole('heading',{level:3})).toHaveText(['Bagarre de Table','Tour de Trop','Chef Couic']);
+ await expect(games.locator('article')).toHaveCount(9);
+ await expect(games.locator('article:visible')).toHaveCount(9);
+ expect((await games.getByRole('heading',{level:3}).allTextContents()).slice(0,3)).toEqual(['Bagarre de Table','Tour de Trop','Chef Couic']);
  const start=page.getByRole('link',{name:'Jouer puis défier un ami',exact:true});await expect(start).toBeInViewport();
  for(const id of ['toilet','pigeon','lift','balloon','garde','bombpass'])await expect(games.locator(`[data-game="${id}"]`)).toHaveCount(0);
  const targets=await games.locator('button:visible,a:visible').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{width:r.width,height:r.height};}));

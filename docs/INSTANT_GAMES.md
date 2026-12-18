@@ -1,6 +1,6 @@
 # SPOT, TRACK et FLASH : défis instantanés
 
-Le catalogue indépendant `shared/instant-games.json` expose `/play`, `/spot`, `/track` et `/flash` sans compte ni requête API. Il est proposé depuis l’accueil, après le défi historique. Le catalogue classé existant et ses jeux restent séparés : ces pilotes ne sont pas admis aux mises, tournois ou matchmaking.
+Les neuf jeux sont réunis dans le catalogue de l’accueil principal. Les règles des trois jeux instantanés sont décrites dans `shared/instant-games.json` ; `/spot`, `/track` et `/flash` restent accessibles directement sans compte ni requête API. L’ancien `/play` renvoie vers l’accueil et son catalogue. Les écrans reprennent le logo partagé, les couleurs, la typographie et les illustrations communes. Le catalogue classé existant et ses jeux restent séparés : ces pilotes ne sont pas admis aux mises, tournois ou matchmaking.
 
 ## Mécaniques
 
