@@ -117,8 +117,8 @@ function createLinkChallenges(store, clock = Date.now) {
             const existing=(db.linkChallenges||[]).filter((c)=>c.expiresAt>now);
             if(existing.length>=5000||existing.filter((c)=>c.hostId===body.userId&&now-c.createdAt<86400000).length>=20)return fail('Challenge limit reached',429);
             const c={id:randomUUID(),gameId:body.gameId,hostId:body.userId,createdAt:now,expiresAt:now+7*86400000,
-                targets:body.gameId==='onemore'?[]:[1,2,3].map((i)=>body.gameId==='chroma'?[randomInt(24,232),randomInt(24,232),randomInt(24,232)]:drawingTarget(body.gameId,i,randomInt)),attempts:{}};
-            if(series){c.series=series;c.rematchOf=parent.id;}
+                stackSpeed:body.gameId==='onemore' ? (58+randomInt(0,13))/100:undefined,targets:body.gameId==='onemore'?[]:[1,2,3].map((i)=>body.gameId==='chroma'?[randomInt(24,232),randomInt(24,232),randomInt(24,232)]:drawingTarget(body.gameId,i,randomInt)),attempts:{}};
+            if(series){c.series=series;c.rematchOf=parent.id;if(c.gameId==='onemore'&&c.stackSpeed===parent.stackSpeed)c.stackSpeed=c.stackSpeed>=.70 ? .58:Math.round((c.stackSpeed+.01)*100)/100;}
             event(db,series?'link_rematch_created':'link_created',body.userId,{challengeId:c.id,gameId:c.gameId,round:c.series?.round||1});
             db.linkChallenges=[...existing,c];store.write(db);
             return {ok:true,challenge:metadata(c,db)};
@@ -143,6 +143,7 @@ function createLinkChallenges(store, clock = Date.now) {
             if(operation==='start'&&!g) {
                 if(Object.keys(c.attempts).length>=1000)return fail('Challenge is full',429);
                 g=createParty(c.gameId,[body.userId]);
+                if(c.gameId==='onemore')g.stackSpeed=c.stackSpeed??.65;
                 if(c.gameId==='chroma')g.colorTargets=c.targets;else if(c.gameId!=='onemore')g.drawingTargets=c.targets;
                 beginParty(g,now);
                 delete g.random;

@@ -17,11 +17,11 @@ function challengePreview(db,id,origin,language='fr',now=Date.now()){
 }
 function instantPreview(pathname,searchParams,origin){
  const game=require('../../shared/instant-games.json').find(item=>pathname===`/${item.id}`);
- if(!game||(searchParams.has('v')&&searchParams.get('v')!=='1'))return null;
+ if(!game||(searchParams.has('v')&&!['1','2'].includes(searchParams.get('v'))))return null;
  const base=new URL(origin);if(base.protocol!=='https:'&&base.hostname!=='127.0.0.1'&&base.hostname!=='localhost')return null;
  const url=new URL(`/${game.id}`,base),seed=searchParams.get('seed'),score=searchParams.get('score');
  const validSeed=seed&&/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295;
- if(validSeed){url.searchParams.set('seed',seed);url.searchParams.set('v','1');}
+ if(validSeed){url.searchParams.set('seed',seed);url.searchParams.set('v',searchParams.get('v')||'1');}
  const validScore=validSeed&&score&&/^\d{1,4}$/.test(score)&&Number(score)<=5000;
  if(validScore)url.searchParams.set('score',score);
  return {title:validScore?`Un ami annonce ${score}/5 000 sur ${game.name} · SLAP$TAX`:`${game.name} · ${game.hook} · SLAP$TAX`,description:`${game.description} Joue sans compte et défie un ami.`,image:new URL('/brand/share.png',base).href,url:url.href};

@@ -64,9 +64,11 @@ function drawingTarget(gameId, attempt, random) {
     if (gameId === 'decoupe') {
         const recipe=CUT.recipes[Math.min(2,Math.max(0,attempt-1))],count=recipe.sides;
         const angle = random(0, 360) * Math.PI / 180;
+        const stretchX=.30+random(0,9)/100,stretchY=.27+random(0,9)/100;
         const polygon = Array.from({ length: count }, (_, i) => {
             const t = angle + i * Math.PI * 2 / count;
-            return [.5 + Math.cos(t) * .37, .5 + Math.sin(t) * .32];
+            const radius=.88+random(0,13)/100;
+            return [.5 + Math.cos(t) * stretchX*radius, .5 + Math.sin(t) * stretchY*radius];
         });
         return { polygon, percent: random(25, 76), recipe:recipe.id, axis:recipe.axis };
     }

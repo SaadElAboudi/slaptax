@@ -16,14 +16,23 @@ const {prepareMat,actMat,tickMat,publicMat} = require('./mat');
 const PARTY_IDS = ['stopgo','fragile','chicken','snack','pigeon','lift','pie','balloon','toilet','table','falsestart', 'onesecond', 'onemore', 'chroma', 'ricochet', 'contrepied', 'trace', 'decoupe', 'garde', 'mat'];
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
-function createParty(id, players, random = (min, max) => randomInt(min, max)) {
+const defaultPartyRandom=(min,max)=>randomInt(min,max);
+function createParty(id, players, random = defaultPartyRandom) {
     if (new Set(players).size!==players.length || id==='snack'&&players.length===3 || !PARTY_IDS.includes(id) || players.length < 1 || players.length > (['snack','table','stopgo','fragile'].includes(id)?4:2)) throw new Error('Invalid party');
-    return { id, players, random, phase: 'ready', turn: 0, attempt: 0, deadline: 0,
+    const variations={snack:3,table:5,pie:9}[id]||1;
+    const variation=variations>1?random(0,variations):0;
+    const tempo=id==='onemore'?random(0,13):0;
+    return { id, players, random, variant:Number.isInteger(variation)&&variation>=0&&variation<variations?variation:0, stackSpeed:[.65,.58,.59,.60,.61,.62,.63,.64,.66,.67,.68,.69,.70][Number.isInteger(tempo)&&tempo>=0&&tempo<13?tempo:0], phase: 'ready', turn: 0, attempt: 0, deadline: 0,
         scores: Object.fromEntries(players.map((p) => [p, 0])), runs: {}, feints: {}, traps: {},
         ready: [], replay: [], lastFrame: 0, winnerId: null, summary: '', started: 0 };
 }
 
 function beginParty(g, now) {
+    if(g.started&&typeof g.random==='function'){
+        const count={snack:3,table:5,pie:9}[g.id];
+        if(count){const rolled=g.random(0,count),next=Number.isInteger(rolled)&&rolled>=0&&rolled<count?rolled:0;g.variant=next===g.variant?(next+1)%count:next;}
+        if(g.id==='onemore'){const speeds=[.65,.58,.59,.60,.61,.62,.63,.64,.66,.67,.68,.69,.70],roll=g.random(0,speeds.length),next=Number.isInteger(roll)&&roll>=0&&roll<speeds.length?roll:0;g.stackSpeed=speeds[next]===g.stackSpeed?speeds[(next+1)%speeds.length]:speeds[next];}
+    }
     g.started = now;
     g.attempt = 0;
     g.replay = [];
@@ -131,7 +140,7 @@ function movingBlock(g, id, now) {
     const run = g.runs[id];
     if (!run) return { x: .19, width: .62 };
     const width = run.layers.at(-1).width;
-    const wave = ((Math.max(0, now - run.motionAt) / 1000) * (0.65 + run.level * .07)) % 2;
+    const wave = ((Math.max(0, now - run.motionAt) / 1000) * ((g.stackSpeed??.65) + run.level * .07)) % 2;
     return { x: (wave <= 1 ? wave : 2 - wave) * (1 - width), width };
 }
 
@@ -304,7 +313,7 @@ function publicParty(g, viewer, now) {
         const run = g.runs[id];
         if (!run) continue;
         state.runs[id] = g.id === 'onemore'
-            ? { layers: run.layers, level: run.level, bank: run.bank, perfects: run.perfects, perfectStreak:run.perfectStreak,buoy:run.buoy,rescues:run.rescues,repairs:run.repairs,status: run.status, moving: movingBlock(g, id, now), motion: { ageMs: Math.max(0, now - run.motionAt), speed: .65 + run.level * .07 } }
+            ? { layers: run.layers, level: run.level, bank: run.bank, perfects: run.perfects, perfectStreak:run.perfectStreak,buoy:run.buoy,rescues:run.rescues,repairs:run.repairs,status: run.status, moving: movingBlock(g, id, now), motion: { ageMs: Math.max(0, now - run.motionAt), speed: (g.stackSpeed??.65) + run.level * .07 } }
             : { durations: run.durations, errors: run.errors };
     }
     return state;

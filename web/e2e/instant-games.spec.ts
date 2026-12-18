@@ -68,3 +68,19 @@ test('new games belong to the same home catalogue and return to it',async({page}
  }
  await page.screenshot({path:info.outputPath('unified-home.png'),fullPage:true});
 });
+for(const game of ['spot','track','flash'] as const)test(`${game}: diverse version-two challenge completes and shares its exact rules`,async({page},info)=>{
+ await page.clock.install();await page.addInitScript(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async(data:{url:string})=>{(window as Window&{shared?:string}).shared=data.url;}}));
+ await page.goto(`/${game}?seed=43&v=2`);await page.getByRole('button',{name:'C’est parti'}).click();
+ for(let i=0;i<5;i++){
+  if(game!=='spot')await page.clock.fastForward(observationMs(game,43,i,2)+50);
+  if(i===0)await page.screenshot({path:info.outputPath(`variety-${game}-v2.png`)});
+  if(game==='track')await page.getByRole('button',{name:`Bille ${trackRound(43,i,2).target+1}`,exact:true}).click();
+  else if(game==='flash'){await expect(page.locator('.instant-instruction')).toContainText(flashRound(43,i,2).reverse?'Ordre inverse':'Même ordre');for(const cell of flashRound(43,i,2).expected)await page.getByRole('button',{name:`Case ${cell+1}`,exact:true}).click();}
+  else {const {spotRound}=await import('../src/gameplay/instantGames');await page.getByRole('button',{name:new RegExp(`^Case ${spotRound(43,i,2).target+1} :`)}).click();}
+  await expect(page.getByText('Bien joué !')).toBeVisible();await page.getByRole('button',{name:i===4?'Voir mon score':'Manche suivante'}).click();
+ }
+ await page.getByRole('button',{name:'Défier un ami'}).click();const shared=await page.evaluate(()=>(window as Window&{shared?:string}).shared!);expect(new URL(shared).searchParams.get('v')).toBe('2');
+ await page.getByRole('button',{name:'Nouveau défi'}).click();await expect(page).not.toHaveURL(/seed=43(?:&|$)/);await expect(page).toHaveURL(/v=2/);
+ await page.reload();await page.getByRole('button',{name:'C’est parti'}).click();
+ const recent=await page.evaluate(game=>JSON.parse(localStorage.getItem(`slaptax:recent:${game}:2`)||'[]'),game);expect(recent.length).toBe(2);expect(new Set(recent).size).toBe(2);
+});

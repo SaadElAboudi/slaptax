@@ -25,3 +25,7 @@ Tests déterministes des grilles, permutations, continuité des trajectoires, s�
 ## Limites du pilote
 
 Aucun générateur vidéo, publication TikTok ou mesure d’acquisition/rétention centralisée. À tester avec de vrais joueurs et quelques vidéos manuelles avant d’étendre le catalogue. Le même scénario n’élimine pas les différences de vision, d’appareil ou de rafraîchissement. Les applications natives doivent être recompilées et distribuées pour mettre à jour une installation existante.
+
+## Génération diversifiée
+
+Les nouvelles parties utilisent désormais la version 2. Les liens version 1 restent jouables à l’identique. SPOT renouvelle ses familles d’intrus, TRACK sa disposition et ses rythmes, FLASH peut demander l’ordre inverse. Un historique local de 128 parties par jeu/version écarte les répétitions récentes lors d’un nouveau tirage. Voir [le périmètre et les limites](GAME_VARIETY.md).
