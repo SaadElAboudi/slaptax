@@ -46,7 +46,7 @@ test('new-party generation rejects recent content even if the RNG repeatedly col
 test('history survives reload, stays bounded and does not prevent play when storage is denied',()=>{
  const data=new Map<string,string>();Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>data.get(k)||null,setItem:(k:string,v:string)=>data.set(k,v)}});
  for(let seed=0;seed<150;seed++)rememberChallenge('spot',seed,2);
- const saved=JSON.parse(data.get('slaptax:recent:spot:2')!);assert.equal(saved.length,128);assert.equal(freshSeed('spot',2,undefined,()=>149),150);
+ const saved=JSON.parse(data.get('slaptax:recent:spot:2')!);assert.equal(saved.length,128);assert.ok(!saved.includes(fingerprint('spot',freshSeed('spot',2,undefined,()=>149),2)));
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>{throw new Error('denied');},setItem:()=>{throw new Error('denied');}}});
  assert.doesNotThrow(()=>rememberChallenge('flash',42,2));assert.equal(freshSeed('flash',2,undefined,()=>123),123);
 });
@@ -54,4 +54,9 @@ test('history survives reload, stays bounded and does not prevent play when stor
 test('published version-two content is pinned so future generation changes require a new version',()=>{
  const hashes={spot:'2bd379d08d8564fdb50234261af6f37c84d7ec9c517d7fda98f582cdfe6bf26f',track:'b67a0efac0fcc940405bb7074bfd8a06f9f4483d671a2cb6542b9f06d874ca8e',flash:'5c103419b323dd3d4531b45a8c33ef790264cf174d00e835b56149da3bf6fe1f'};
  for(const game of ['spot','track','flash'] as const)assert.equal(createHash('sha256').update(fingerprint(game,42,2)).digest('hex'),hashes[game]);
+});
+
+test('new SPOT parties also avoid every round shown during the last ten parties',()=>{
+ const history:string[]=[];let source=1;const random=()=>{source=(Math.imul(source,1664525)+1013904223)>>>0;return source;};
+ for(let i=0;i<100;i++){const seed=freshSeed('spot',2,history,random),signature=fingerprint('spot',seed,2),rounds=JSON.parse(signature).map((r:unknown)=>JSON.stringify(r)),recent=new Set(history.slice(-10).flatMap(s=>JSON.parse(s).map((r:unknown)=>JSON.stringify(r))));assert.ok(rounds.every((r:string)=>!recent.has(r)));history.push(signature);}
 });

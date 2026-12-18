@@ -18,7 +18,7 @@ Les arènes gardent leurs cartes et leurs règles physiques. Les variations de c
 
 ## Éviter les répétitions
 
-« Nouveau défi » et une entrée sans scénario explicite génèrent une nouvelle partie SPOT, TRACK ou FLASH. Le navigateur conserve les signatures des 128 dernières parties commencées pour chaque jeu et chaque version. Le générateur rejette les contenus présents dans cet historique, même si le tirage aléatoire recolle plusieurs fois sur le même scénario.
+« Nouveau défi » et une entrée sans scénario explicite génèrent une nouvelle partie SPOT, TRACK ou FLASH. Le navigateur conserve les signatures des 128 dernières parties commencées pour chaque jeu et chaque version. Le générateur rejette les contenus présents dans cet historique, même si le tirage aléatoire recolle plusieurs fois sur le même scénario. En version 2, il écarte aussi une partie contenant une manche identique à celles des dix dernières parties.
 
 Cette protection est locale au navigateur et dépend de la disponibilité de son stockage. Elle est bornée, pas une promesse d’unicité éternelle ou de plaisir garanti. Elle ne s’applique pas aux paramètres des six jeux historiques. Un lien précis ou le bouton « Rejouer les mêmes… » reproduit volontairement le défi.
 
