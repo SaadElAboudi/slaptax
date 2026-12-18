@@ -4,3 +4,5 @@
 @media(prefers-reduced-motion:reduce){.preview svg *{animation:none!important}.color{fill:#59d3f4}}
 :global([data-reduce-motion=true]) .preview svg *{animation:none!important}:global([data-reduce-motion=true]) .color{fill:#59d3f4}
 .color{fill:#59d3f4}
+
+.tracking{animation:tracking 4s ease-in-out infinite}.flashing{animation:flashing 2.4s ease-in-out infinite}@keyframes tracking{0%,15%,100%{transform:translateX(0)}50%,70%{transform:translateX(65px)}}@keyframes flashing{0%,40%,100%{fill:#ffda4b}55%,85%{fill:#4264a2}}

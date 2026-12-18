@@ -44,8 +44,27 @@ test('FLASH rejects the first wrong input and supports a 320px phone',async({pag
  const sizes=await page.locator('.instant-grid button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
-test('game navigation and unsupported version recover without creating a session',async({page})=>{
+test('the legacy hub opens the unified home and direct challenges stay account-free',async({page})=>{
  const calls:string[]=[];page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))calls.push(r.url());});
- await page.goto('/play');await page.getByRole('link',{name:'Jouer à TRACK'}).click();await expect(page.getByRole('button',{name:'C’est parti'})).toBeVisible();
- await page.goto('/track?seed=42&v=999');await expect(page.getByText('Version de défi indisponible')).toBeVisible();expect(calls).toEqual([]);
+ await page.goto('/play');await expect(page).toHaveURL(/\/#games$/);await expect(page.locator('#games article:visible')).toHaveCount(9);await page.getByRole('link',{name:'Jouer en solo : TRACK',exact:true}).click();await expect(page.getByRole('button',{name:'C’est parti'})).toBeVisible();
+ calls.length=0;await page.goto('/track?seed=42&v=999');await expect(page.getByText('Version de défi indisponible')).toBeVisible();expect(calls).toEqual([]);
+});
+
+test('new games belong to the same home catalogue and return to it',async({page},info)=>{
+ await page.goto('/');
+ const background=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+ const brand=page.getByRole('link',{name:'Accueil SLAP$TAX',exact:true});
+ const brandColor=await brand.evaluate(el=>getComputedStyle(el).color);
+ for(const game of ['SPOT','TRACK','FLASH']){
+  const card=page.locator(`#games article[data-game="${game.toLowerCase()}"]`);
+  await expect(card).toBeVisible();await expect(card.getByRole('img')).toBeVisible();
+  await card.getByRole('link',{name:`Jouer en solo : ${game}`,exact:true}).click();
+  await expect(page.getByTestId('instant-challenge')).toBeVisible();
+  expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe(background);
+  expect(await page.getByRole('link',{name:'Accueil SLAP$TAX',exact:true}).evaluate(el=>getComputedStyle(el).color)).toBe(brandColor);
+  await page.screenshot({path:info.outputPath(`unified-${game.toLowerCase()}.png`),fullPage:true});
+  await page.getByRole('link',{name:'← Tous les jeux',exact:true}).click();
+  await expect(page.locator('#games article:visible')).toHaveCount(9);
+ }
+ await page.screenshot({path:info.outputPath('unified-home.png'),fullPage:true});
 });

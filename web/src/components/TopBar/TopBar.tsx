@@ -1,4 +1,4 @@
-import {AppLink} from '../AppLink/AppLink';
+import {Brand} from './Brand';
 import characters from '../../../../shared/characters.json' with {type:'json'};
 import {ClubAvatar} from '../ClubAvatar/ClubAvatar';
 import {useAccessibilityPreferences} from '../../hooks/useAccessibilityPreferences';
@@ -52,9 +52,7 @@ export function TopBar({onHome}: {onHome: () => void}) {
 
     return (
         <header className={styles.topbar}>
-            <AppLink href="/" className={styles.brand} onNavigate={onHome} aria-label={isFr?'Accueil SLAP$TAX':'SLAP$TAX home'}>
-                SLAP<span className={styles.dollar}>$</span>TAX
-            </AppLink>
+            <Brand onHome={onHome} isFr={isFr}/>
             <div className={styles.right}>
                 <span className={`${styles.liveDot} ${apiOnline ? styles.live : styles.offline}`}>
                     {apiOnline ? (isFr ? 'Connecté' : 'Online') : (isFr?'Hors ligne':'Offline')}

@@ -5,12 +5,12 @@ for(const language of ['fr','en'] as const)test(`friend-first home starts a scor
     await page.addInitScript(lang=>localStorage.setItem('slaptax_lang',lang),language);
     await page.goto('/');
     const home=page.getByTestId('club-home');
-    await expect(home.locator('#games article:visible')).toHaveCount(3);
+    await expect(home.locator('#games article:visible')).toHaveCount(9);
     for(const id of ['table','onemore','decoupe'])await expect(home.locator(`article[data-game="${id}"]`)).toBeVisible();
     await expect(home.getByRole('link',{name:/SLAP \/ ZONE/})).not.toBeVisible();
     await page.screenshot({path:`/tmp/slaptax-social-home-${info.project.name}-${language}.png`,fullPage:true});
-    await home.getByRole('button',{name:language==='fr'?'Voir les autres jeux':'Explore other games'}).click();
-    await expect(home.locator('#games article:visible')).toHaveCount(6);
+
+    await expect(home.locator('#games article:visible')).toHaveCount(9);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await home.getByRole('link',{name:language==='fr'?'Jouer puis défier un ami':'Play and challenge a friend'}).click();
     await expect(page.getByTestId('link-challenge')).toBeVisible();

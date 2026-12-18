@@ -6,8 +6,8 @@ test('new visitors get French, one primary entry, a free friend challenge and re
  await expect(page.getByText('Sans inscription · Sans mise · Un lien à partager après ta partie',{exact:true})).toBeVisible();
  expect(await page.locator('[data-testid=club-home]').evaluate(el=>el.firstElementChild?.tagName)).toBe('HEADER');
  const more=page.locator('details').filter({has:page.locator('summary').filter({hasText:'Autres modes et résultats'})}).first();await expect(more).not.toHaveAttribute('open');
- const cards=page.locator('#games article:visible');await expect(cards).toHaveCount(3);
- for(const card of await cards.all()){await expect(card.getByRole('link').first()).toHaveAttribute('href',/tab=training&game=/);await expect(card.getByRole('img',{name:/aperçu animé/})).toBeVisible();await expect(card).toContainText(/s (maximum|·)|≈/);}
+ const cards=page.locator('#games article:visible');await expect(cards).toHaveCount(9);
+ for(const card of await cards.all()){await expect(card.getByRole('link').first()).toHaveAttribute('href',/tab=training&game=|^\/(spot|track|flash)$/);await expect(card.getByRole('img',{name:/aperçu animé/})).toBeVisible();await expect(card).toContainText(/s (maximum|·)|≈|5 manches/);}
  await expect(page.getByText('Des jetons pour les duels, jamais de l’argent.')).toBeVisible();
  await page.screenshot({path:info.outputPath('home-feedback-mobile.png'),fullPage:true,animations:'disabled'});
  await start.click();await expect(page.getByRole('button',{name:'Jouer ma manche',exact:true})).toBeVisible();
