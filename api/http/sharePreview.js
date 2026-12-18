@@ -15,6 +15,17 @@ function challengePreview(db,id,origin,language='fr',now=Date.now()){
   image:new URL(`/brand/challenges/${challenge.gameId}${fr?'':'-en'}.png`,base).href,
   url:new URL(`/?tab=training&link=${encodeURIComponent(id)}&game=${challenge.gameId}&lang=${fr?'fr':'en'}`,base).href};
 }
+function instantPreview(pathname,searchParams,origin){
+ const game=require('../../shared/instant-games.json').find(item=>pathname===`/${item.id}`);
+ if(!game||(searchParams.has('v')&&searchParams.get('v')!=='1'))return null;
+ const base=new URL(origin);if(base.protocol!=='https:'&&base.hostname!=='127.0.0.1'&&base.hostname!=='localhost')return null;
+ const url=new URL(`/${game.id}`,base),seed=searchParams.get('seed'),score=searchParams.get('score');
+ const validSeed=seed&&/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295;
+ if(validSeed){url.searchParams.set('seed',seed);url.searchParams.set('v','1');}
+ const validScore=validSeed&&score&&/^\d{1,4}$/.test(score)&&Number(score)<=5000;
+ if(validScore)url.searchParams.set('score',score);
+ return {title:validScore?`Un ami annonce ${score}/5 000 sur ${game.name} · SLAP$TAX`:`${game.name} · ${game.hook} · SLAP$TAX`,description:`${game.description} Joue sans compte et défie un ami.`,image:new URL('/brand/share.png',base).href,url:url.href};
+}
 function renderSharePreview(html,preview){
  if(!preview)return html;
  const tag=(property,value)=>`<meta property="${property}" content="${escapeHtml(value)}" />`;
@@ -22,4 +33,4 @@ function renderSharePreview(html,preview){
   .replace(/<meta\s+property="og:(?:title|description|image|image:alt|url)"\s+content="[^"]*"\s*\/?\s*>/g,'')
   .replace('</head>',()=>`${tag('og:title',preview.title)}\n${tag('og:description',preview.description)}\n${tag('og:image',preview.image)}\n${tag('og:image:alt',preview.title)}\n${tag('og:url',preview.url)}\n</head>`);
 }
-module.exports={challengePreview,renderSharePreview};
+module.exports={challengePreview,instantPreview,renderSharePreview};
